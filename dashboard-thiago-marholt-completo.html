@@ -1,0 +1,4320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiago Marholt Ads - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #dc2626;
+            --primary-dark: #991b1b;
+            --secondary: #18181b;
+            --bg-main: #fafafa;
+            --bg-white: #ffffff;
+            --bg-dark: #0a0a0a;
+            --text-primary: #18181b;
+            --text-secondary: #71717a;
+            --border: #e4e4e7;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --danger: #dc2626;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--secondary);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .brand-text {
+            flex: 1;
+        }
+
+        .brand-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-tagline {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .client-info {
+            background: rgba(220, 38, 38, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .client-label {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .client-name {
+            font-size: 0.9rem;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            padding: 24px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        .nav-item.active {
+            background: rgba(220, 38, 38, 0.15);
+            color: #ffffff;
+            border-left-color: var(--primary);
+        }
+
+        .nav-item.sub-item {
+            padding-left: 48px;
+            font-size: 0.85rem;
+            font-weight: 400;
+        }
+
+        .nav-icon {
+            font-size: 1.15rem;
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--secondary);
+        }
+
+        .last-update {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .update-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 32px 40px;
+            max-width: 1600px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .page-title-group {
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: -0.03em;
+        }
+
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-white);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .date-btn {
+            padding: 10px 18px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 7px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .date-btn:hover {
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .date-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+        }
+
+        /* METRICS GRID */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-color);
+        }
+
+        .metric-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 18px;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .metric-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .metric-change {
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .metric-change.up {
+            color: var(--success);
+        }
+
+        .metric-change.down {
+            color: var(--danger);
+        }
+
+        /* CHARTS */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-header {
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .chart-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .chart-container {
+            height: 320px;
+            position: relative;
+        }
+
+        /* TABLE */
+        .table-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            border-bottom: 2px solid var(--border);
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 18px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        tbody tr {
+            transition: background 0.15s ease;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .campaign-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .campaign-type {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-paused {
+            background: #f4f4f5;
+            color: #71717a;
+        }
+
+        .platform-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .platform-badge {
+            padding: 5px 10px;
+            background: #fef2f2;
+            color: var(--primary);
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* CREATIVES - DRIVE LINKS */
+        .creatives-library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .creative-library-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .creative-library-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .creative-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+
+        .creative-niche {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .creative-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            min-height: 60px;
+        }
+
+        .creative-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .creative-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .creative-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .creative-btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .creative-btn-secondary {
+            background: var(--bg-main);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .creative-btn-secondary:hover {
+            background: #fee2e2;
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .add-creative-card {
+            background: var(--bg-white);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 48px 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 240px;
+        }
+
+        .add-creative-card:hover {
+            border-color: var(--primary);
+            background: #fef2f2;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.1);
+        }
+
+        .add-creative-icon {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .add-creative-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .add-creative-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-white);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            font-size: 2rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 28px;
+        }
+
+        .modal-footer {
+            padding: 20px 28px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .btn-secondary {
+            padding: 12px 24px;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        /* TIPS SECTIONS */
+        .tips-content {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            line-height: 1.8;
+        }
+
+        .tips-content h3 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            margin-top: 48px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tips-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .tips-content h4 {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            margin-top: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tips-content h4::before {
+            content: '▸';
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .tips-content p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .tips-content ul, .tips-content ol {
+            color: var(--text-secondary);
+            margin: 20px 0 24px 32px;
+            font-size: 1rem;
+        }
+
+        .tips-content li {
+            margin-bottom: 14px;
+            padding-left: 8px;
+        }
+
+        .tips-content li::marker {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .tips-content strong {
+            color: var(--text-primary);
+            font-weight: 700;
+            background: linear-gradient(120deg, rgba(220, 38, 38, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 5px solid var(--primary);
+            padding: 24px;
+            margin: 32px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08);
+        }
+
+        .highlight-box p {
+            margin: 0;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+
+        .highlight-box strong {
+            color: var(--primary);
+            background: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .tips-icon-card {
+            background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            display: flex;
+            gap: 20px;
+            align-items: start;
+            transition: all 0.3s ease;
+        }
+
+        .tips-icon-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.1);
+            transform: translateX(4px);
+        }
+
+        .tips-icon {
+            font-size: 3rem;
+            flex-shrink: 0;
+        }
+
+        .tips-card-content h4 {
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .tips-card-content p {
+            margin-bottom: 0;
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .spec-item {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-left: 4px solid var(--primary);
+            padding: 16px 20px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .spec-item:hover {
+            background: #fef2f2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .spec-label {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .spec-value {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .checklist-item {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .checklist-item:hover {
+            background: #fef2f2;
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .checklist-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary) 0%, transparent 100%);
+            margin: 48px 0;
+            border-radius: 2px;
+        }
+
+        /* BENCHMARK STYLES */
+        .benchmark-filters {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-white);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .filter-period-btn {
+            padding: 10px 18px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 7px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-period-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .performance-score-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            color: white;
+        }
+
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .score-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .score-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .score-badge {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px 32px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .score-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .score-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+
+        .benchmark-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .benchmark-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .benchmark-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .benchmark-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .benchmark-metric-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metric-icon {
+            font-size: 1.8rem;
+        }
+
+        .info-tooltip {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: var(--bg-main);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .info-tooltip:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .metric-info {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            max-height: 500px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .metric-info.collapsed {
+            max-height: 0;
+            padding: 0 16px;
+            margin-bottom: 0;
+        }
+
+        .metric-info-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .metric-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .metric-tip {
+            background: #fef2f2;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        .benchmark-values {
+            margin-bottom: 20px;
+        }
+
+        .value-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .value-row:last-child {
+            border-bottom: none;
+        }
+
+        .value-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .value-number {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .value-number.highlight {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .benchmark-insight {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            border-radius: 10px;
+            align-items: start;
+        }
+
+        .benchmark-insight.success {
+            background: linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%);
+            border: 1px solid #86efac;
+        }
+
+        .benchmark-insight.warning {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid #fbbf24;
+        }
+
+        .benchmark-insight.danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 1px solid #fca5a5;
+        }
+
+        .insight-emoji {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .insight-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .insight-text strong {
+            font-weight: 800;
+        }
+
+        /* Sector Selection Modal */
+        .sector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .sector-option {
+            padding: 24px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sector-option:hover {
+            border-color: var(--primary);
+            background: #fef2f2;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(220, 38, 38, 0.1);
+        }
+
+        .sector-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .sector-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        /* Rankings */
+        .rank-badge {
+            font-size: 1.5rem;
+        }
+
+        .performance-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .performance-badge.excellent {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .performance-badge.very-good {
+            background: #d1fae5;
+            color: #15803d;
+        }
+
+        .performance-badge.good {
+            background: #fef3c7;
+            color: #ca8a04;
+        }
+
+        /* Sector Display in Settings */
+        .current-sector-display {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 24px;
+            background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .current-sector-display:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.1);
+        }
+
+        .sector-display-icon {
+            font-size: 3.5rem;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fef2f2;
+            border-radius: 16px;
+            flex-shrink: 0;
+        }
+
+        .sector-display-info {
+            flex: 1;
+        }
+
+        .sector-display-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .sector-display-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* CALENDAR */
+        .calendar-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .calendar-option {
+            background: var(--bg-white);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-option:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.1);
+        }
+
+        .calendar-option.selected {
+            border-color: var(--primary);
+            background: #fef2f2;
+        }
+
+        .calendar-option-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .calendar-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .calendar-option-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .calendar-option-desc {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .calendar-option-frequency {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .calendar-preview {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            margin-top: 24px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            font-size: 0.85rem;
+        }
+
+        .calendar-day-number {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .calendar-day.has-post {
+            background: #fef2f2;
+            border-color: var(--primary);
+        }
+
+        .calendar-day.has-post .post-type {
+            font-size: 0.7rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .btn-primary {
+            padding: 14px 32px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .date-filter {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .calendar-grid {
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <img src="/mnt/user-data/uploads/Modern_lettermark_logo_202604011114.jpeg" alt="Logo" class="logo">
+                    <div class="brand-text">
+                        <div class="brand-name">Thiago Marholt</div>
+                        <div class="brand-tagline">ADS</div>
+                    </div>
+                </div>
+
+                <div class="client-info">
+                    <div class="client-label">Cliente</div>
+                    <div class="client-name" id="clientName">Nome do Cliente</div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <div class="nav-item active" onclick="showTab('overview')">
+                        <span class="nav-icon">📊</span>
+                        <span>Visão Geral</span>
+                    </div>
+                    <div class="nav-item" onclick="showTab('campaigns')">
+                        <span class="nav-icon">🎯</span>
+                        <span>Campanhas</span>
+                    </div>
+                    <div class="nav-item" onclick="showTab('analytics')">
+                        <span class="nav-icon">📈</span>
+                        <span>Análises</span>
+                    </div>
+                    <div class="nav-item" onclick="showTab('benchmark')">
+                        <span class="nav-icon">📊</span>
+                        <span>Benchmark</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Criativos</div>
+                    <div class="nav-item" onclick="showTab('creatives-links')">
+                        <span class="nav-icon">📁</span>
+                        <span>Biblioteca</span>
+                    </div>
+                    <div class="nav-item sub-item" onclick="showTab('tips-feed')">
+                        <span class="nav-icon">🖼️</span>
+                        <span>Feed Estático</span>
+                    </div>
+                    <div class="nav-item sub-item" onclick="showTab('tips-carousel')">
+                        <span class="nav-icon">🎠</span>
+                        <span>Carrossel</span>
+                    </div>
+                    <div class="nav-item sub-item" onclick="showTab('tips-reels')">
+                        <span class="nav-icon">🎬</span>
+                        <span>Reels</span>
+                    </div>
+                    <div class="nav-item sub-item" onclick="showTab('tips-stories')">
+                        <span class="nav-icon">📲</span>
+                        <span>Stories</span>
+                    </div>
+                    <div class="nav-item sub-item" onclick="showTab('tips-video')">
+                        <span class="nav-icon">📹</span>
+                        <span>Gravação de Vídeo</span>
+                    </div>
+                    <div class="nav-item" onclick="showTab('calendar')">
+                        <span class="nav-icon">📅</span>
+                        <span>Calendário</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Sistema</div>
+                    <div class="nav-item" onclick="showTab('settings')">
+                        <span class="nav-icon">⚙️</span>
+                        <span>Configurações</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="last-update">
+                    <div class="update-dot"></div>
+                    <span id="lastUpdate">Atualizado agora</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- OVERVIEW TAB -->
+            <div id="overview" class="tab-content active">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Visão Geral</h1>
+                        <p class="page-subtitle">Acompanhe o desempenho das suas campanhas em tempo real</p>
+                    </div>
+                    <div class="date-filter">
+                        <button class="date-btn active">Hoje</button>
+                        <button class="date-btn">7 dias</button>
+                        <button class="date-btn">30 dias</button>
+                        <button class="date-btn">Custom</button>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card" style="--accent-color: #dc2626;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Investimento</div>
+                            </div>
+                            <div class="metric-icon" style="background: #fef2f2; color: var(--primary);">
+                                💰
+                            </div>
+                        </div>
+                        <div class="metric-value">R$ 4.752</div>
+                        <div class="metric-change up">
+                            <span>↑</span> 12.5% vs período anterior
+                        </div>
+                    </div>
+
+                    <div class="metric-card" style="--accent-color: #16a34a;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Mensagens</div>
+                            </div>
+                            <div class="metric-icon" style="background: #dcfce7; color: var(--success);">
+                                💬
+                            </div>
+                        </div>
+                        <div class="metric-value">143</div>
+                        <div class="metric-change up">
+                            <span>↑</span> 18.9% vs período anterior
+                        </div>
+                    </div>
+
+                    <div class="metric-card" style="--accent-color: #ea580c;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Cliques no Link</div>
+                            </div>
+                            <div class="metric-icon" style="background: #ffedd5; color: var(--warning);">
+                                🔗
+                            </div>
+                        </div>
+                        <div class="metric-value">892</div>
+                        <div class="metric-change up">
+                            <span>↑</span> 24.3% vs período anterior
+                        </div>
+                    </div>
+
+                    <div class="metric-card" style="--accent-color: #6366f1;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Custo por Lead</div>
+                            </div>
+                            <div class="metric-icon" style="background: #e0e7ff; color: #6366f1;">
+                                📊
+                            </div>
+                        </div>
+                        <div class="metric-value">R$ 33,25</div>
+                        <div class="metric-change down">
+                            <span>↓</span> R$ 4,80 vs período anterior
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Público por Faixa Etária</div>
+                            <div class="chart-subtitle">Distribuição demográfica do alcance</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="demographicChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Tráfego por Plataforma</div>
+                            <div class="chart-subtitle">Impressões e cliques por canal</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="platformTrafficChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Top Campanhas</div>
+                        <div class="chart-subtitle">Principais campanhas por geração de leads</div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Campanha</th>
+                                    <th>Status</th>
+                                    <th>Plataformas</th>
+                                    <th>Investimento</th>
+                                    <th>Mensagens</th>
+                                    <th>Cliques</th>
+                                    <th>CPL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="campaign-name">Captação de Leads</div>
+                                        <div class="campaign-type">Objetivo: Mensagens</div>
+                                    </td>
+                                    <td><span class="status-badge status-active">Ativa</span></td>
+                                    <td>
+                                        <div class="platform-badges">
+                                            <span class="platform-badge">Instagram</span>
+                                            <span class="platform-badge">Facebook</span>
+                                        </div>
+                                    </td>
+                                    <td>R$ 2.450</td>
+                                    <td>68</td>
+                                    <td>412</td>
+                                    <td style="color: var(--success); font-weight: 700;">R$ 36,03</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="campaign-name">Tráfego WhatsApp</div>
+                                        <div class="campaign-type">Objetivo: Cliques</div>
+                                    </td>
+                                    <td><span class="status-badge status-active">Ativa</span></td>
+                                    <td>
+                                        <div class="platform-badges">
+                                            <span class="platform-badge">Instagram</span>
+                                        </div>
+                                    </td>
+                                    <td>R$ 1.120</td>
+                                    <td>42</td>
+                                    <td>287</td>
+                                    <td style="color: var(--success); font-weight: 700;">R$ 26,67</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="campaign-name">Reconhecimento Local</div>
+                                        <div class="campaign-type">Objetivo: Alcance</div>
+                                    </td>
+                                    <td><span class="status-badge status-active">Ativa</span></td>
+                                    <td>
+                                        <div class="platform-badges">
+                                            <span class="platform-badge">Facebook</span>
+                                        </div>
+                                    </td>
+                                    <td>R$ 890</td>
+                                    <td>33</td>
+                                    <td>193</td>
+                                    <td style="color: var(--success); font-weight: 700;">R$ 26,97</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAMPAIGNS TAB -->
+            <div id="campaigns" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Campanhas</h1>
+                        <p class="page-subtitle">Gerenciamento detalhado de todas as campanhas ativas</p>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Campanha</th>
+                                    <th>Status</th>
+                                    <th>Data Início</th>
+                                    <th>Orçamento</th>
+                                    <th>Gasto</th>
+                                    <th>Impressões</th>
+                                    <th>Cliques</th>
+                                    <th>Mensagens</th>
+                                    <th>Ligações</th>
+                                    <th>CPL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="campaign-name">Captação de Leads</div>
+                                        <div class="campaign-type">Mensagens</div>
+                                    </td>
+                                    <td><span class="status-badge status-active">Ativa</span></td>
+                                    <td>15/03/2024</td>
+                                    <td>R$ 3.000</td>
+                                    <td>R$ 2.450</td>
+                                    <td>245.320</td>
+                                    <td>1.240</td>
+                                    <td>68</td>
+                                    <td>12</td>
+                                    <td>R$ 30,63</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="campaign-name">Tráfego WhatsApp</div>
+                                        <div class="campaign-type">Cliques</div>
+                                    </td>
+                                    <td><span class="status-badge status-active">Ativa</span></td>
+                                    <td>10/03/2024</td>
+                                    <td>R$ 1.500</td>
+                                    <td>R$ 1.120</td>
+                                    <td>180.450</td>
+                                    <td>892</td>
+                                    <td>42</td>
+                                    <td>8</td>
+                                    <td>R$ 22,40</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="campaign-name">Reconhecimento Local</div>
+                                        <div class="campaign-type">Alcance</div>
+                                    </td>
+                                    <td><span class="status-badge status-active">Ativa</span></td>
+                                    <td>05/03/2024</td>
+                                    <td>R$ 1.000</td>
+                                    <td>R$ 890</td>
+                                    <td>95.230</td>
+                                    <td>567</td>
+                                    <td>33</td>
+                                    <td>5</td>
+                                    <td>R$ 23,42</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="campaign-name">Agendamentos</div>
+                                        <div class="campaign-type">Conversões</div>
+                                    </td>
+                                    <td><span class="status-badge status-paused">Pausada</span></td>
+                                    <td>01/03/2024</td>
+                                    <td>R$ 500</td>
+                                    <td>R$ 292</td>
+                                    <td>152.800</td>
+                                    <td>423</td>
+                                    <td>18</td>
+                                    <td>3</td>
+                                    <td>R$ 13,91</td>
+                                </tr>
+                                <tr style="background: #f8fafc; border-top: 2px solid var(--border); font-weight: 700;">
+                                    <td colspan="3" style="text-align: right; padding-right: 20px;">TOTAL</td>
+                                    <td>R$ 6.000</td>
+                                    <td style="color: var(--primary);">R$ 4.752</td>
+                                    <td>673.800</td>
+                                    <td>3.122</td>
+                                    <td style="color: var(--success);">161</td>
+                                    <td style="color: var(--success);">28</td>
+                                    <td style="color: var(--primary);">R$ 25,14</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CREATIVES LINKS TAB -->
+            <div id="creatives-links" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Biblioteca de Criativos</h1>
+                        <p class="page-subtitle">Organize e acesse seus criativos do Google Drive</p>
+                    </div>
+                </div>
+
+                <div class="creatives-library-grid" id="creativesLibraryGrid">
+                    <!-- Cards will be added dynamically -->
+                </div>
+
+                <div class="add-creative-card" onclick="openAddCreativeModal()">
+                    <div class="add-creative-icon">➕</div>
+                    <div class="add-creative-text">
+                        <div class="add-creative-title">Adicionar Link do Drive</div>
+                        <div class="add-creative-subtitle">Organize seus criativos por nicho</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal for adding creative -->
+            <div id="creativeModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Adicionar Criativos</h2>
+                        <span class="modal-close" onclick="closeAddCreativeModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Nicho/Categoria</label>
+                            <input type="text" id="creativeNiche" class="form-input" placeholder="Ex: E-commerce Moda, Restaurante, Imobiliária..." style="max-width: 100%;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Descrição</label>
+                            <textarea id="creativeDescription" class="form-textarea" placeholder="Descreva o tipo de criativo (feed, stories, reels...) e objetivo" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Link do Google Drive</label>
+                            <input type="text" id="creativeLink" class="form-input" placeholder="Cole aqui o link da pasta do Drive" style="max-width: 100%;">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-secondary" onclick="closeAddCreativeModal()">Cancelar</button>
+                        <button class="btn-primary" onclick="saveCreative()">Salvar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIPS: FEED TAB -->
+            <div id="tips-feed" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Feed Estático</h1>
+                        <p class="page-subtitle">Guia completo para criar posts impactantes no feed</p>
+                    </div>
+                </div>
+
+                <div class="tips-content">
+                    <h3>📐 Especificações Técnicas</h3>
+                    
+                    <div class="spec-grid">
+                        <div class="spec-item">
+                            <div class="spec-label">Tamanho Recomendado</div>
+                            <div class="spec-value">1080 x 1350 px</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">Proporção</div>
+                            <div class="spec-value">4:5 vertical</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">Formato</div>
+                            <div class="spec-value">JPG / PNG</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">Resolução Mínima</div>
+                            <div class="spec-value">1080px largura</div>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p><strong>⚡ Dica Profissional:</strong> O formato 4:5 vertical ocupa mais espaço na tela do celular, gerando até 23% mais engajamento que o formato quadrado.</p>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <h3>🎨 Composição Visual</h3>
+                    
+                    <div class="tips-icon-card">
+                        <div class="tips-icon">📏</div>
+                        <div class="tips-card-content">
+                            <h4>Regra dos Terços</h4>
+                            <p>Divida mentalmente a imagem em 9 quadrantes (3x3). Posicione elementos importantes nos pontos de intersecção dessas linhas para criar composições naturalmente atraentes.</p>
+                        </div>
+                    </div>
+
+                    <div class="tips-icon-card">
+                        <div class="tips-icon">🎯</div>
+                        <div class="tips-card-content">
+                            <h4>Elementos Centralizados</h4>
+                            <p>Mantenha rostos, textos e logos afastados das bordas (mínimo 150px de margem). Evite elementos importantes nos 10% superiores e inferiores da imagem.</p>
+                        </div>
+                    </div>
+
+                    <div class="tips-icon-card">
+                        <div class="tips-icon">📐</div>
+                        <div class="tips-card-content">
+                            <h4>Hierarquia Visual</h4>
+                            <p>Crie camadas de importância: ponto focal único que captura atenção, contraste forte entre elementos, espaço negativo para direcionar o olhar, e profundidade com camadas de fundo/meio/frente.</p>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <h3>💡 Iluminação</h3>
+                    <ul>
+                        <li><strong>Luz natural:</strong> Próximo a janelas grandes, evite luz solar direta (causa sombras duras)</li>
+                        <li><strong>Hora dourada:</strong> 1h após nascer do sol ou 1h antes do pôr do sol para tons quentes</li>
+                        <li><strong>Luz difusa:</strong> Dias nublados = iluminação uniforme e suave</li>
+                        <li><strong>Ring light:</strong> Para retratos com iluminação circular uniforme (posicione a 45° acima do rosto)</li>
+                    </ul>
+
+                    <div class="section-divider"></div>
+
+                    <h3>🎯 Paleta de Cores</h3>
+                    <p>Escolha 2-3 cores primárias + 1-2 de destaque e mantenha consistência entre posts:</p>
+                    <ul>
+                        <li><strong>Monocromático:</strong> Tons da mesma cor (elegante e minimalista)</li>
+                        <li><strong>Análogo:</strong> Cores vizinhas no círculo cromático (harmônico)</li>
+                        <li><strong>Complementar:</strong> Cores opostas (alto contraste e impacto)</li>
+                        <li><strong>Tríade:</strong> 3 cores equidistantes (vibrante e balanceado)</li>
+                    </ul>
+
+                    <div class="section-divider"></div>
+
+                    <h3>✍️ Tipografia no Feed</h3>
+                    <ul>
+                        <li><strong>Tamanho mínimo de texto:</strong> 24pt para leitura em mobile</li>
+                        <li><strong>Contraste:</strong> Texto escuro em fundo claro ou vice-versa (razão mínima 4.5:1)</li>
+                        <li><strong>Máximo de fontes:</strong> 2 por post (1 para título, 1 para corpo)</li>
+                        <li><strong>Alinhamento:</strong> Centralize ou alinhe à esquerda, evite justificado</li>
+                        <li><strong>Hierarquia:</strong> Título grande e bold, subtítulo médio, corpo menor</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>🚫 Evite:</strong> Textos longos na imagem. O Instagram não indexa texto em imagens para busca. Coloque informações importantes na legenda.</p>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <h3>📊 Layouts de Feed</h3>
+                    
+                    <div class="tips-icon-card">
+                        <div class="tips-icon">⬛</div>
+                        <div class="tips-card-content">
+                            <h4>Padrão Xadrez</h4>
+                            <p>Alterne entre dois tipos de post (ex: foto real / gráfico colorido). Cria ritmo visual e organização aparente.</p>
+                        </div>
+                    </div>
+
+                    <div class="tips-icon-card">
+                        <div class="tips-icon">➡️</div>
+                        <div class="tips-card-content">
+                            <h4>Linhas Horizontais</h4>
+                            <p>Agrupe 3 posts em uma linha temática. Cada linha conta uma mini-história ou mantém uma paleta de cor.</p>
+                        </div>
+                    </div>
+
+                    <div class="tips-icon-card">
+                        <div class="tips-icon">⬇️</div>
+                        <div class="tips-card-content">
+                            <h4>Colunas Verticais</h4>
+                            <p>Organize posts em colunas verticais por categoria (ex: coluna 1 = dicas, coluna 2 = produtos, coluna 3 = bastidores).</p>
+                        </div>
+                    </div>
+
+                    <div class="tips-icon-card">
+                        <div class="tips-icon">🎨</div>
+                        <div class="tips-card-content">
+                            <h4>Color Blocking</h4>
+                            <p>Blocos de cor similares em sequência criam segmentos visuais que destacam diferentes temas.</p>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <h3>✅ Checklist Antes de Postar</h3>
+                    
+                    <div class="checklist-item">
+                        <div class="checklist-icon">✓</div>
+                        <div>Imagem em alta resolução (mínimo 1080px de largura)?</div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">✓</div>
+                        <div>Elementos importantes centralizados e visíveis?</div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">✓</div>
+                        <div>Cores consistentes com identidade da marca?</div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">✓</div>
+                        <div>Texto legível em dispositivos móveis?</div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">✓</div>
+                        <div>Imagem chama atenção no feed (testou em miniatura)?</div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">✓</div>
+                        <div>Formato otimizado (4:5 vertical para máximo impacto)?</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIPS: CAROUSEL TAB -->
+            <div id="tips-carousel" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Carrossel</h1>
+                        <p class="page-subtitle">Maximiz e engajamento com posts de múltiplas imagens</p>
+                    </div>
+                </div>
+
+                <div class="tips-content">
+                    <h3>📐 Especificações Técnicas</h3>
+                    <ul>
+                        <li><strong>Tamanho Ideal:</strong> 1080 x 1350 pixels (4:5 vertical) para todos os slides</li>
+                        <li><strong>Número de Slides:</strong> 8-10 slides = taxa de engajamento ideal (acima de 2%)</li>
+                        <li><strong>Máximo:</strong> 20 slides desde agosto de 2024</li>
+                        <li><strong>IMPORTANTE:</strong> Todos os slides devem ter a mesma proporção (4:5, 1:1 ou 16:9)</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>💎 Fato Comprovado:</strong> Carrosséis têm taxa de engajamento de 1.92% vs 0.50% dos Reels. São 4x mais engajadores!</p>
+                    </div>
+
+                    <h3>🎣 Primeiro Slide: O Gancho</h3>
+                    <p>O primeiro slide carrega 80% do peso do sucesso. Você tem 0.25 segundos para parar o scroll:</p>
+                    
+                    <h4>Fórmulas de Gancho Comprovadas</h4>
+                    <ul>
+                        <li><strong>Pergunta provocativa:</strong> "Você está cometendo esse erro?"</li>
+                        <li><strong>Número + benefício:</strong> "5 estratégias que dobraram meu resultado"</li>
+                        <li><strong>Declaração ousada:</strong> "Pare de fazer X agora mesmo"</li>
+                        <li><strong>Transformação:</strong> "De R$ 0 a R$ 50K em 90 dias"</li>
+                        <li><strong>Curiosidade:</strong> "O segredo que ninguém te conta sobre..."</li>
+                    </ul>
+
+                    <h4>Design do Primeiro Slide</h4>
+                    <ul>
+                        <li>Cores contrastantes e vibrantes</li>
+                        <li>Tipografia grande e bold (mínimo 48pt no título)</li>
+                        <li>Espaço negativo generoso (não polua)</li>
+                        <li>Um único ponto focal</li>
+                        <li>Indicador visual de que há mais slides (seta, "deslize →")</li>
+                    </ul>
+
+                    <h3>📖 Estrutura Narrativa</h3>
+                    
+                    <h4>Slides 2-7: O Meio (Conteúdo)</h4>
+                    <p><strong>Problema:</strong> Engajamento cai naturalmente nos slides do meio. <strong>Solução:</strong> Mantenha ritmo visual variado.</p>
+                    
+                    <ul>
+                        <li><strong>1 ideia por slide:</strong> Não sobrecarregue</li>
+                        <li><strong>Transições lógicas:</strong> Cada slide deve fluir naturalmente para o próximo</li>
+                        <li><strong>Varie o formato:</strong> Intercale texto, imagens, dados, citações</li>
+                        <li><strong>Mantenha consistência visual:</strong> Mesmas fontes, cores, estilo</li>
+                    </ul>
+
+                    <h4>Slides 8-10: O Fechamento</h4>
+                    <p>Engajamento sobe novamente nos últimos slides. Aproveite para:</p>
+                    <ul>
+                        <li><strong>CTA claro:</strong> "Salve este post", "Compartilhe com quem precisa", "Comente sua maior dificuldade"</li>
+                        <li><strong>Resumo visual:</strong> Recapitule os pontos principais</li>
+                        <li><strong>Próximos passos:</strong> "Siga para mais dicas como esta"</li>
+                        <li><strong>Loop:</strong> Último slide pode referenciar o primeiro para re-visualizações</li>
+                    </ul>
+
+                    <h3>🎨 Design Coeso</h3>
+                    
+                    <h4>Elementos de Continuidade</h4>
+                    <ul>
+                        <li><strong>Template consistente:</strong> Mesma estrutura de layout em todos</li>
+                        <li><strong>Paleta de cores:</strong> 3-4 cores fixas em todos os slides</li>
+                        <li><strong>Tipografia:</strong> Máximo 2 fontes (título + corpo)</li>
+                        <li><strong>Espaçamento:</strong> Margens iguais em todos os slides</li>
+                        <li><strong>Marca d'água:</strong> Logo discreto na mesma posição</li>
+                    </ul>
+
+                    <h4>Técnicas de Transição</h4>
+                    <ul>
+                        <li><strong>Linha contínua:</strong> Elemento visual que "atravessa" os slides</li>
+                        <li><strong>Numeração:</strong> "1/10", "2/10" em cada slide</li>
+                        <li><strong>Barra de progresso:</strong> Indica visualmente quantos slides faltam</li>
+                        <li><strong>Cor de fundo evolutiva:</strong> Gradiente sutil entre slides</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>🎵 Hack de Alcance:</strong> Adicione música ao carrossel! Ele entra no algoritmo de Reels e ganha distribuição muito maior enquanto mantém a taxa de engajamento alta dos carrosséis.</p>
+                    </div>
+
+                    <h3>📊 Tipos de Carrossel de Alto Engajamento</h3>
+                    
+                    <ol>
+                        <li><strong>Tutorial passo-a-passo:</strong> 1 passo por slide (taxa de save alta)</li>
+                        <li><strong>Antes/Depois:</strong> Primeiro slide = antes, slides seguintes = processo e resultado</li>
+                        <li><strong>Lista de dicas:</strong> "10 formas de..." (fácil de consumir)</li>
+                        <li><strong>Mito vs Verdade:</strong> Desconstrói crenças comuns (alto compartilhamento)</li>
+                        <li><strong>Storytelling visual:</strong> Narra uma jornada ou caso de sucesso</li>
+                        <li><strong>Comparação de produtos:</strong> Vários ângulos/features (decisão de compra)</li>
+                        <li><strong>Data dump:</strong> Dados, estatísticas, pesquisas (autoridade)</li>
+                        <li><strong>Photo dump:</strong> Coleção temática casual (autenticidade)</li>
+                    </ol>
+
+                    <h3>✅ Checklist de Carrossel</h3>
+                    <ol>
+                        <li>Todos os slides têm a mesma proporção (4:5)?</li>
+                        <li>Primeiro slide tem gancho irresistível?</li>
+                        <li>Entre 8-10 slides (sweet spot de engajamento)?</li>
+                        <li>Design consistente em todos os slides?</li>
+                        <li>Cada slide pode "se sustentar sozinho" se compartilhado?</li>
+                        <li>Indicadores visuais de continuidade (setas, números)?</li>
+                        <li>CTA claro no último slide?</li>
+                        <li>Música adicionada para boost de alcance?</li>
+                        <li>Texto mínimo (24pt+) e legível?</li>
+                        <li>Testou o fluxo completo no modo pré-visualização?</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- TIPS: REELS TAB -->
+            <div id="tips-reels" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Reels</h1>
+                        <p class="page-subtitle">Domine o formato de vídeo mais poderoso do Instagram</p>
+                    </div>
+                </div>
+
+                <div class="tips-content">
+                    <h3>📐 Especificações Técnicas</h3>
+                    <ul>
+                        <li><strong>Proporção:</strong> 9:16 vertical (1080 x 1920 pixels) OBRIGATÓRIO</li>
+                        <li><strong>Duração:</strong> 15-90 segundos (ideal: 7-15 segundos para máximo engajamento)</li>
+                        <li><strong>Resolução:</strong> Filme em 1080p ou 4K para evitar pixelização</li>
+                        <li><strong>Taxa de bits:</strong> Exporte com 10-15 Mbps para qualidade ótima</li>
+                        <li><strong>Frame rate:</strong> 30 fps ou 60 fps (mais fluido)</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>⚡ Regra de Ouro:</strong> Os primeiros 3 segundos determinam se o espectador assiste ou pula. Capriche no gancho!</p>
+                    </div>
+
+                    <h3>🎣 Hook: Os Primeiros 3 Segundos</h3>
+                    
+                    <h4>Técnicas de Gancho Comprovadas</h4>
+                    <ul>
+                        <li><strong>Pergunta direta:</strong> "Quer saber como ganhei R$ 10K?"</li>
+                        <li><strong>Promessa de valor:</strong> "Isso mudou completamente meu negócio"</li>
+                        <li><strong>Declaração chocante:</strong> "Você está fazendo isso errado"</li>
+                        <li><strong>Teaser visual:</strong> Mostre o resultado final primeiro</li>
+                        <li><strong>Padrão interrompido:</strong> Som/movimento inesperado</li>
+                    </ul>
+
+                    <h4>Elementos do Hook Visual</h4>
+                    <ul>
+                        <li>Movimento rápido ou câmera dinâmica</li>
+                        <li>Texto overlay grande e legível (aparece nos primeiros 0.5s)</li>
+                        <li>Cores vibrantes ou alto contraste</li>
+                        <li>Rosto humano (algoritmo favorece 25% mais)</li>
+                        <li>Mudança de cena rápida (1.5-2s por cena no início)</li>
+                    </ul>
+
+                    <h3>⚡ Ritmo e Edição Rápida</h3>
+                    <p>Reels são sobre <strong>velocidade</strong>. Atenção cai após 3 segundos, então mantenha dinâmico:</p>
+                    
+                    <ul>
+                        <li><strong>Cortes frequentes:</strong> Mude cena/ângulo a cada 2-3 segundos</li>
+                        <li><strong>Zero tempo morto:</strong> Corte pausas, respirações, hesitações</li>
+                        <li><strong>Transições:</strong> Use cortes secos (mais rápido que transições elaboradas)</li>
+                        <li><strong>B-roll estratégico:</strong> Sobreponha imagens complementares enquanto fala</li>
+                        <li><strong>Jump cuts:</strong> Cortes no mesmo ângulo para acelerar narrativa</li>
+                    </ul>
+
+                    <h3>🎵 Áudio: O Segredo do Alcance</h3>
+                    
+                    <h4>Áudio Trending</h4>
+                    <ul>
+                        <li><strong>Use nas primeiras 48h:</strong> Áudios virais têm janela curta de oportunidade</li>
+                        <li><strong>Identifique trends:</strong> Seta cinza "↑" ao lado do áudio = trending</li>
+                        <li><strong>Abaixo de 100K usos:</strong> Sweet spot antes de saturar</li>
+                        <li><strong>Adapte ao seu nicho:</strong> Não force trends que não fazem sentido</li>
+                    </ul>
+
+                    <h4>Qualidade de Áudio</h4>
+                    <ul>
+                        <li><strong>Microfone externo:</strong> Lavalier ou shotgun mic (evite áudio do celular)</li>
+                        <li><strong>Ambiente silencioso:</strong> Sem eco, vento ou ruído de fundo</li>
+                        <li><strong>Mixagem equilibrada:</strong> Voz clara acima da música de fundo</li>
+                        <li><strong>Sincronização labial:</strong> Áudio e vídeo perfeitamente sincronizados</li>
+                    </ul>
+
+                    <h3>📹 Filmagem e Configuração</h3>
+                    
+                    <h4>Configurações da Câmera</h4>
+                    <ul>
+                        <li><strong>Sempre filme verticalmente (9:16)</strong> – nunca corte horizontal depois</li>
+                        <li><strong>Use câmera traseira:</strong> Maior qualidade que frontal</li>
+                        <li><strong>Ative 4K nas configurações:</strong> Ajustes > Câmera > Gravar Vídeo > 4K 60fps</li>
+                        <li><strong>HDR ativado:</strong> Para melhor balanço de luz/sombra</li>
+                        <li><strong>Limpe a lente:</strong> Parece óbvio, mas faz diferença enorme</li>
+                    </ul>
+
+                    <h4>Estabilização</h4>
+                    <ul>
+                        <li><strong>Tripé:</strong> Essencial para cenas estáticas</li>
+                        <li><strong>Gimbal:</strong> Para movimentos suaves (caminhadas, pans)</li>
+                        <li><strong>Apoio improvisado:</strong> Use pilha de livros, caixas, parede</li>
+                        <li><strong>Duas mãos:</strong> Segure com ambas as mãos, cotovelos junto ao corpo</li>
+                        <li><strong>Estabilização digital:</strong> Muitos celulares têm essa opção nativa</li>
+                    </ul>
+
+                    <h3>💡 Iluminação para Vídeo</h3>
+                    <ul>
+                        <li><strong>Luz natural difusa:</strong> Perto de janela grande, sem sol direto</li>
+                        <li><strong>Ring light:</strong> A 45° acima, cria luz uniforme (evite reflexo nos óculos)</li>
+                        <li><strong>Softbox ou LED panels:</strong> Dois painéis (esquerda e direita) a 45° = luz profissional</li>
+                        <li><strong>Evite luz de cima:</strong> Cria sombras no rosto</li>
+                        <li><strong>Golden hour:</strong> 1h antes do pôr do sol = tons quentes naturais</li>
+                        <li><strong>Background iluminado:</strong> Luz no fundo evita silhueta escura</li>
+                    </ul>
+
+                    <h3>📱 Zona Segura</h3>
+                    <p>Elementos de UI do Instagram cobrem partes da tela:</p>
+                    <ul>
+                        <li><strong>Topo e base:</strong> Evite texto/rosto nos 250px superiores e inferiores</li>
+                        <li><strong>Laterais:</strong> Mantenha 100px de margem nas laterais</li>
+                        <li><strong>Centro é rei:</strong> Ação principal na zona central (1080 x 1420 px)</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>🎬 Dica de Edição:</strong> Use CapCut, InShot ou Adobe Premiere Rush. NÃO edite direto no Instagram (gera marca d'água se republicar em outra plataforma).</p>
+                    </div>
+
+                    <h3>📝 Legendas e Texto Overlay</h3>
+                    <ul>
+                        <li><strong>Sempre adicione legendas:</strong> 85% assistem sem som</li>
+                        <li><strong>Auto-legenda do Instagram:</strong> Use e edite para 100% precisão</li>
+                        <li><strong>Texto grande:</strong> Mínimo 48pt para leitura fácil</li>
+                        <li><strong>Contraste alto:</strong> Texto branco com outline preto (ou vice-versa)</li>
+                        <li><strong>Palavras-chave destacadas:</strong> Bold/cor diferente em termos importantes</li>
+                        <li><strong>Sincronização:</strong> Texto aparece exatamente quando falado</li>
+                    </ul>
+
+                    <h3>🎯 CTA: Call-to-Action</h3>
+                    <p>Reels não têm links clicáveis, então direcione ação:</p>
+                    <ul>
+                        <li>"Siga para mais dicas como esta"</li>
+                        <li>"Salve para não esquecer"</li>
+                        <li>"Comente 'QUERO' que te envio o material"</li>
+                        <li>"Compartilhe com alguém que precisa ver isso"</li>
+                        <li>"Link na bio para saber mais"</li>
+                    </ul>
+
+                    <h3>🚫 Erros Fatais a Evitar</h3>
+                    <ul>
+                        <li><strong>Marca d'água de outro app:</strong> Algoritmo penaliza fortemente (use ferramentas para remover)</li>
+                        <li><strong>Qualidade baixa/pixelizada:</strong> Sempre filme em máxima resolução</li>
+                        <li><strong>Não engajar nos primeiros 60min:</strong> Responda comentários rapidamente</li>
+                        <li><strong>Vídeo horizontal cortado:</strong> Sempre filme verticalmente desde o início</li>
+                        <li><strong>Sem hook nos 3s iniciais:</strong> Espectador vai pular</li>
+                    </ul>
+
+                    <h3>✅ Checklist de Reel</h3>
+                    <ol>
+                        <li>Filmado em 9:16 vertical (1080x1920)?</li>
+                        <li>Resolução mínima 1080p?</li>
+                        <li>Gancho impactante nos primeiros 1-3 segundos?</li>
+                        <li>Ritmo rápido (cortes a cada 2-3 segundos)?</li>
+                        <li>Áudio trending ou de qualidade profissional?</li>
+                        <li>Legendas adicionadas e precisas?</li>
+                        <li>Iluminação adequada (sem sombras duras)?</li>
+                        <li>Elementos importantes na zona segura central?</li>
+                        <li>CTA claro no final?</li>
+                        <li>Sem marca d'água de outros apps?</li>
+                        <li>Exportado em alta qualidade (10-15 Mbps)?</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- TIPS: STORIES TAB -->
+            <div id="tips-stories" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Stories</h1>
+                        <p class="page-subtitle">Engaje diariamente com seu público de forma autêntica</p>
+                    </div>
+                </div>
+
+                <div class="tips-content">
+                    <h3>📐 Especificações Técnicas</h3>
+                    <ul>
+                        <li><strong>Proporção:</strong> 9:16 vertical (1080 x 1920 pixels)</li>
+                        <li><strong>Duração:</strong> Máximo 15 segundos por story (vídeos maiores são divididos)</li>
+                        <li><strong>Formato:</strong> JPG, PNG, MP4, MOV</li>
+                        <li><strong>Tamanho máximo:</strong> 4GB por arquivo</li>
+                        <li><strong>Zona segura:</strong> Mantenha conteúdo importante entre 250px do topo e base</li>
+                    </ul>
+
+                    <h3>🎯 Zona Segura Crítica</h3>
+                    <p>Stories têm elementos de UI que cobrem partes da tela:</p>
+                    <ul>
+                        <li><strong>Topo (250px):</strong> Foto de perfil, nome, timestamp</li>
+                        <li><strong>Base (250px):</strong> Campo de resposta, botões de ação</li>
+                        <li><strong>Centro (1080 x 1420px):</strong> Zona onde todo conteúdo importante deve estar</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>⚡ Posicionamento Estratégico:</strong> Coloque rostos, textos e CTAs sempre na zona central segura. Deixe topo e base para elementos decorativos.</p>
+                    </div>
+
+                    <h3>🎨 Design para Stories</h3>
+                    
+                    <h4>Backgrounds</h4>
+                    <ul>
+                        <li><strong>Cores sólidas:</strong> Minimalista, foca no conteúdo principal</li>
+                        <li><strong>Gradientes:</strong> Adiciona profundidade sem distrair</li>
+                        <li><strong>Fotos com overlay:</strong> Imagem de fundo + camada semi-transparente</li>
+                        <li><strong>Padrões sutis:</strong> Texturas leves que não competem com texto</li>
+                    </ul>
+
+                    <h4>Tipografia</h4>
+                    <ul>
+                        <li><strong>Tamanho mínimo:</strong> 36pt para legibilidade em tela pequena</li>
+                        <li><strong>Contraste máximo:</strong> Texto branco em fundo escuro ou vice-versa</li>
+                        <li><strong>Outline/sombra:</strong> Garante leitura em qualquer background</li>
+                        <li><strong>Hierarquia clara:</strong> Título grande (72pt+), corpo menor (36-48pt)</li>
+                        <li><strong>Alinhamento:</strong> Centralize ou alinhe à esquerda (evite justificado)</li>
+                    </ul>
+
+                    <h3>🔥 Tipos de Stories de Alto Engajamento</h3>
+                    
+                    <h4>1. Enquetes e Questionários</h4>
+                    <p>Geram interação instantânea e feedback valioso:</p>
+                    <ul>
+                        <li>"Qual você prefere: A ou B?"</li>
+                        <li>"Você já tentou isso?" (slider sim/não)</li>
+                        <li>"De 1 a 10, quanto você..." (emoji slider)</li>
+                        <li>Quiz de múltipla escolha sobre seu nicho</li>
+                    </ul>
+
+                    <h4>2. Perguntas Abertas</h4>
+                    <ul>
+                        <li>"Qual sua maior dificuldade com X?"</li>
+                        <li>"Me pergunte qualquer coisa!"</li>
+                        <li>"Qual conteúdo você quer ver mais?"</li>
+                    </ul>
+
+                    <h4>3. Bastidores (Behind-the-Scenes)</h4>
+                    <ul>
+                        <li>Processo de criação de produto/conteúdo</li>
+                        <li>Dia a dia real (sem edição pesada)</li>
+                        <li>Erros e aprendizados</li>
+                        <li>Time e equipe</li>
+                    </ul>
+
+                    <h4>4. Tutoriais Rápidos</h4>
+                    <ul>
+                        <li>5-7 stories com 1 passo cada</li>
+                        <li>Texto claro + visual demonstrativo</li>
+                        <li>"Arraste para o próximo passo →"</li>
+                    </ul>
+
+                    <h4>5. Before & After</h4>
+                    <ul>
+                        <li>Transformações visuais</li>
+                        <li>Resultados de clientes</li>
+                        <li>Comparações de processo</li>
+                    </ul>
+
+                    <h3>🎬 Stories em Vídeo</h3>
+                    <ul>
+                        <li><strong>Duração ideal:</strong> 5-7 segundos (antes de auto-avançar)</li>
+                        <li><strong>Movimento constante:</strong> Vídeos estáticos são chatos</li>
+                        <li><strong>Áudio opcional:</strong> 60% assistem sem som, sempre legendar</li>
+                        <li><strong>Cortes dinâmicos:</strong> Mude ângulo a cada 3-4 segundos</li>
+                        <li><strong>Texto overlay:</strong> Reforce mensagem principal visualmente</li>
+                    </ul>
+
+                    <h3>📊 Stickers Interativos</h3>
+                    <p>Use stickers nativos do Instagram para engagement:</p>
+                    <ul>
+                        <li><strong>Enquete:</strong> Perguntas de escolha A ou B</li>
+                        <li><strong>Quiz:</strong> Questões com resposta certa/errada</li>
+                        <li><strong>Slider:</strong> Escala de 0-100% sobre um tema</li>
+                        <li><strong>Caixinha de perguntas:</strong> Recebe perguntas abertas dos seguidores</li>
+                        <li><strong>Countdown:</strong> Cria expectativa para lançamentos</li>
+                        <li><strong>Link:</strong> Direciona para site externo</li>
+                        <li><strong>Localização:</strong> Aumenta descoberta local</li>
+                        <li><strong>Hashtag:</strong> Conecta a conversas maiores</li>
+                        <li><strong>Menção:</strong> Tags de parceiros/clientes</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>💡 Hack de Engajamento:</strong> Combine múltiplos stickers interativos no mesmo story. Ex: Enquete + caixa de perguntas + slider = 3x mais interação.</p>
+                    </div>
+
+                    <h3>⏰ Frequência e Timing</h3>
+                    <ul>
+                        <li><strong>Poste diariamente:</strong> Stories somem em 24h, presença constante é chave</li>
+                        <li><strong>3-7 stories por dia:</strong> Sweet spot para não cansar</li>
+                        <li><strong>Horários de pico:</strong> 11h-13h (almoço) e 19h-21h (noite)</li>
+                        <li><strong>Sequência lógica:</strong> Conte uma história através dos stories</li>
+                    </ul>
+
+                    <h3>📌 Destaques (Highlights)</h3>
+                    <p>Organize stories importantes em destaques no perfil:</p>
+                    <ul>
+                        <li><strong>Categorias claras:</strong> "Dicas", "Produtos", "Depoimentos", "FAQ"</li>
+                        <li><strong>Capas customizadas:</strong> Ícones consistentes com identidade visual</li>
+                        <li><strong>Evergreen content:</strong> Conteúdo atemporal que continua relevante</li>
+                        <li><strong>Máximo 8-10 destaques:</strong> Não polua, priorize o essencial</li>
+                    </ul>
+
+                    <h3>🎨 Templates e Consistência</h3>
+                    <ul>
+                        <li>Crie templates reutilizáveis no Canva/Photoshop</li>
+                        <li>Mantenha paleta de cores da marca</li>
+                        <li>Use mesmas fontes em todos os stories</li>
+                        <li>Elementos recorrentes (bordas, ícones, layout)</li>
+                    </ul>
+
+                    <h3>📈 Métricas para Acompanhar</h3>
+                    <ul>
+                        <li><strong>Taxa de conclusão:</strong> Quantos veem do primeiro ao último story</li>
+                        <li><strong>Respostas:</strong> Engajamento direto via DM</li>
+                        <li><strong>Interações com stickers:</strong> Cliques em enquetes, quiz, etc.</li>
+                        <li><strong>Swipe ups (se tiver 10K+ seguidores):</strong> Cliques em links</li>
+                        <li><strong>Saídas:</strong> Onde as pessoas pulam (indica conteúdo fraco)</li>
+                    </ul>
+
+                    <h3>✅ Checklist de Story</h3>
+                    <ol>
+                        <li>Proporção 9:16 (1080x1920)?</li>
+                        <li>Conteúdo importante na zona segura central?</li>
+                        <li>Texto grande e legível (36pt+)?</li>
+                        <li>Contraste adequado entre texto e fundo?</li>
+                        <li>Sticker interativo incluído?</li>
+                        <li>Duração ideal (5-7s por story)?</li>
+                        <li>Sequência lógica se múltiplos stories?</li>
+                        <li>CTA claro ("arraste", "toque", "responda")?</li>
+                        <li>Identidade visual consistente com marca?</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- TIPS: VIDEO TAB -->
+            <div id="tips-video" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Gravação de Vídeo</h1>
+                        <p class="page-subtitle">Técnicas profissionais de filmagem e produção</p>
+                    </div>
+                </div>
+
+                <div class="tips-content">
+                    <h3>📹 Equipamento Essencial</h3>
+                    
+                    <h4>Câmera</h4>
+                    <ul>
+                        <li><strong>Smartphone moderno:</strong> iPhone 12+ ou Android equivalente são suficientes (4K, estabilização)</li>
+                        <li><strong>Sempre use câmera traseira:</strong> Melhor qualidade que frontal</li>
+                        <li><strong>Limpe a lente:</strong> Literalmente a dica mais negligenciada e impactante</li>
+                        <li><strong>Desative HDR automático:</strong> Pode causar inconsistência entre takes</li>
+                    </ul>
+
+                    <h4>Estabilização</h4>
+                    <ul>
+                        <li><strong>Tripé:</strong> Essencial. Desde R$ 50 até R$ 500. Priorize cabeça fluida para movimentos suaves</li>
+                        <li><strong>Gimbal:</strong> Para movimentos dinâmicos (caminhadas, pans). DJI Osmo Mobile ou similar</li>
+                        <li><strong>Suporte improvisado:</strong> Pilha de livros, caixa, mesa - qualquer coisa estável funciona</li>
+                        <li><strong>Técnica manual:</strong> Cotovelos colados ao corpo, duas mãos, respiração controlada</li>
+                    </ul>
+
+                    <h4>Áudio</h4>
+                    <ul>
+                        <li><strong>Microfone lavalier:</strong> Clipa na roupa, áudio limpo próximo à boca (R$ 100-300)</li>
+                        <li><strong>Shotgun mic:</strong> Direcional, capta áudio de quem está na frente (R$ 200-800)</li>
+                        <li><strong>NUNCA use áudio do celular:</strong> Capta muito ruído ambiente</li>
+                        <li><strong>Teste de som:</strong> Sempre grave 10s de teste antes do take real</li>
+                    </ul>
+
+                    <h3>💡 Iluminação: A Chave da Qualidade</h3>
+                    
+                    <h4>Esquema de 3 Pontos (Profissional)</h4>
+                    <ol>
+                        <li><strong>Key Light (Luz Principal):</strong> 45° à frente e acima, ilumina o rosto</li>
+                        <li><strong>Fill Light (Luz de Preenchimento):</strong> Lado oposto, mais fraca, suaviza sombras</li>
+                        <li><strong>Back Light (Luz de Fundo):</strong> Atrás do sujeito, cria separação do fundo</li>
+                    </ol>
+
+                    <h4>Luz Natural</h4>
+                    <ul>
+                        <li><strong>Janela grande:</strong> Melhor fonte de luz difusa e gratuita</li>
+                        <li><strong>Posicionamento:</strong> Sujeito a 90° da janela (luz lateral suave)</li>
+                        <li><strong>Difusão:</strong> Cortina leve ou papel manteiga = luz mais suave</li>
+                        <li><strong>Horários ideais:</strong> 8h-10h ou 15h-17h (luz mais suave)</li>
+                        <li><strong>Evite sol direto:</strong> Cria sombras duras e faz franzir os olhos</li>
+                    </ul>
+
+                    <h4>Luz Artificial</h4>
+                    <ul>
+                        <li><strong>Ring light:</strong> Ótima para talking heads, cria círculo característico nos olhos</li>
+                        <li><strong>Softbox:</strong> Luz difusa e uniforme (profissional)</li>
+                        <li><strong>LED panels:</strong> Temperatura ajustável, portáteis</li>
+                        <li><strong>Temperatura de cor:</strong> 5000-5600K (luz do dia neutra) para consistência</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>💡 Problema de Óculos + Ring Light:</strong> Posicione a ring light ligeiramente acima e ângulo de 45° para evitar reflexo direto nos óculos. Ou use 2 painéis laterais.</p>
+                    </div>
+
+                    <h3>📐 Enquadramento e Ângulos</h3>
+                    
+                    <h4>Regra dos Terços</h4>
+                    <p>Divida a tela mentalmente em grade 3x3. Posicione o sujeito nas linhas ou interseções:</p>
+                    <ul>
+                        <li>Olhos na linha superior</li>
+                        <li>Rosto na interseção direita ou esquerda</li>
+                        <li>Espaço de "ar" acima da cabeça mínimo (não cole no topo)</li>
+                        <li>Look room: espaço na direção que a pessoa olha</li>
+                    </ul>
+
+                    <h4>Ângulos de Câmera</h4>
+                    <ul>
+                        <li><strong>Eye level (altura dos olhos):</strong> Neutro, conversacional, mais usado</li>
+                        <li><strong>Ligeiramente acima:</strong> Favorece a maioria das pessoas, afina rosto</li>
+                        <li><strong>Ligeiramente abaixo:</strong> Dá autoridade, posição de poder</li>
+                        <li><strong>Overhead (plongée):</strong> Vista de cima para baixo, bom para processos/produtos</li>
+                        <li><strong>Close-up macro:</strong> Detalhes de produto, texturas</li>
+                        <li><strong>Wide shot:</strong> Contextualiza ambiente</li>
+                    </ul>
+
+                    <h4>Composição Dinâmica</h4>
+                    <ul>
+                        <li><strong>Varie ângulos:</strong> Mesmo conteúdo filmado de 3 ângulos diferentes = mais dinâmico</li>
+                        <li><strong>Movimento de câmera:</strong> Pan (horizontal), tilt (vertical), dolly (aproxima/afasta)</li>
+                        <li><strong>Leading lines:</strong> Use linhas naturais (bordas, objetos) para guiar olhar</li>
+                        <li><strong>Profundidade:</strong> Camadas de frente/meio/fundo criam dimensão</li>
+                    </ul>
+
+                    <h3>🎬 Configurações de Câmera</h3>
+                    
+                    <h4>Resolução e Frame Rate</h4>
+                    <ul>
+                        <li><strong>4K 30fps:</strong> Melhor qualidade para conteúdo standard</li>
+                        <li><strong>1080p 60fps:</strong> Mais leve, permite slow motion</li>
+                        <li><strong>4K 60fps:</strong> Ideal para ação/movimento (arquivo grande)</li>
+                        <li><strong>Consistência:</strong> Não misture frame rates no mesmo vídeo</li>
+                    </ul>
+
+                    <h4>Foco e Exposição</h4>
+                    <ul>
+                        <li><strong>Toque para focar:</strong> No rosto/produto principal</li>
+                        <li><strong>Bloqueio AE/AF:</strong> Toque e segure para travar foco e exposição</li>
+                        <li><strong>Modo manual (apps):</strong> Controle total de ISO, shutter, foco</li>
+                        <li><strong>Evite zoom digital:</strong> Degrada qualidade, aproxime-se fisicamente</li>
+                    </ul>
+
+                    <h3>🎭 Performance e Apresentação</h3>
+                    
+                    <h4>Naturalidade na Câmera</h4>
+                    <ul>
+                        <li><strong>Olhe para a lente:</strong> Cria conexão direta com espectador</li>
+                        <li><strong>Postura aberta:</strong> Ombros para trás, peito aberto, confiante</li>
+                        <li><strong>Gestos naturais:</strong> Mãos podem se mover, mas não excessivamente</li>
+                        <li><strong>Energia 20% maior:</strong> Câmera reduz energia percebida, compense</li>
+                        <li><strong>Sorria com os olhos:</strong> Transmite autenticidade</li>
+                    </ul>
+
+                    <h4>Dicção e Voz</h4>
+                    <ul>
+                        <li><strong>Fale 10% mais devagar:</strong> Facilita compreensão</li>
+                        <li><strong>Enuncie claramente:</strong> Abra bem a boca nas vogais</li>
+                        <li><strong>Variedade vocal:</strong> Alterne tom, volume, ritmo (evite monotonia)</li>
+                        <li><strong>Pausas estratégicas:</strong> Respire, dê tempo para ideia pousar</li>
+                        <li><strong>Aquecimento:</strong> Exercícios vocais antes de gravar</li>
+                    </ul>
+
+                    <h3>📍 Background (Fundo)</h3>
+                    <ul>
+                        <li><strong>Limpo e organizado:</strong> Sem bagunça visível</li>
+                        <li><strong>Profundidade:</strong> 1,5-2m de distância do fundo para desfoque</li>
+                        <li><strong>Contextual mas não distrativo:</strong> Relacionado ao tema mas não rouba atenção</li>
+                        <li><strong>Iluminado separadamente:</strong> Luz no fundo cria separação visual</li>
+                        <li><strong>Consistência:</strong> Mesmo local cria identidade visual</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>🎨 Hack Visual:</strong> Desfoque o fundo (modo retrato ou aperture baixa f/1.8-f/2.8) para destacar o sujeito e criar aspecto cinematográfico.</p>
+                    </div>
+
+                    <h3>🔧 Pré-Produção</h3>
+                    
+                    <h4>Planejamento</h4>
+                    <ul>
+                        <li><strong>Roteiro escrito:</strong> Outline ou teleprompter para não esquecer pontos</li>
+                        <li><strong>Storyboard visual:</strong> Sketches de ângulos e takes necessários</li>
+                        <li><strong>Lista de equipamento:</strong> Checklist para não esquecer nada</li>
+                        <li><strong>Teste técnico:</strong> Grave 30s teste de luz, som, foco antes do real</li>
+                    </ul>
+
+                    <h3>🎞️ Durante a Gravação</h3>
+                    <ul>
+                        <li><strong>Grave múltiplos takes:</strong> 3-5 versões para ter opções na edição</li>
+                        <li><strong>Varie ligeiramente:</strong> Cada take com pequena mudança de energia/ângulo</li>
+                        <li><strong>B-roll abundante:</strong> Filme 3x mais material de apoio que acha necessário</li>
+                        <li><strong>Slate (claquete):</strong> Bata palma no início para sincronizar áudio/vídeo</li>
+                        <li><strong>Headroom (espaço acima):</strong> Deixe apenas 10-15% de ar sobre a cabeça</li>
+                    </ul>
+
+                    <h3>✅ Checklist de Gravação</h3>
+                    <ol>
+                        <li>Lente da câmera limpa?</li>
+                        <li>Configuração 4K ou 1080p 60fps ativada?</li>
+                        <li>Estabilização (tripé/gimbal) configurada?</li>
+                        <li>Microfone externo conectado e testado?</li>
+                        <li>Iluminação posicionada (3 pontos ou janela)?</li>
+                        <li>Background limpo e a 1,5m+ de distância?</li>
+                        <li>Foco travado no sujeito principal?</li>
+                        <li>Exposição correta (nem muito claro/escuro)?</li>
+                        <li>Enquadramento segue regra dos terços?</li>
+                        <li>Teste de 10s gravado e revisado?</li>
+                        <li>Bateria cheia e cartão de memória vazio?</li>
+                        <li>Modo avião ativado (sem interrupções)?</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- CALENDAR TAB -->
+            <div id="calendar" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Calendário de Postagens</h1>
+                        <p class="page-subtitle">Planeje sua frequência estratégica de publicações</p>
+                    </div>
+                </div>
+
+                <div class="calendar-selector">
+                    <div class="calendar-option" onclick="selectCalendar('growth')">
+                        <div class="calendar-option-header">
+                            <div class="calendar-icon">🌱</div>
+                            <div class="calendar-option-title">Crescimento Orgânico</div>
+                        </div>
+                        <div class="calendar-option-desc">
+                            Frequência estratégica para construir audiência sem sobrecarregar. Ideal para marcas estabelecidas focadas em qualidade.
+                        </div>
+                        <div class="calendar-option-frequency">3-4 posts por semana</div>
+                    </div>
+
+                    <div class="calendar-option selected" onclick="selectCalendar('balanced')">
+                        <div class="calendar-option-header">
+                            <div class="calendar-icon">⚖️</div>
+                            <div class="calendar-option-title">Presença Equilibrada</div>
+                        </div>
+                        <div class="calendar-option-desc">
+                            Equilíbrio perfeito entre consistência e produção sustentável. Recomendado para a maioria dos negócios.
+                        </div>
+                        <div class="calendar-option-frequency">5-6 posts por semana</div>
+                    </div>
+
+                    <div class="calendar-option" onclick="selectCalendar('aggressive')">
+                        <div class="calendar-option-header">
+                            <div class="calendar-icon">🚀</div>
+                            <div class="calendar-option-title">Crescimento Acelerado</div>
+                        </div>
+                        <div class="calendar-option-desc">
+                            Máxima visibilidade e engajamento. Para lançamentos, campanhas intensas ou crescimento rápido.
+                        </div>
+                        <div class="calendar-option-frequency">Diariamente + Stories</div>
+                    </div>
+                </div>
+
+                <div class="calendar-preview">
+                    <div class="chart-header">
+                        <div class="chart-title">Exemplo: Presença Equilibrada</div>
+                        <div class="chart-subtitle">Calendário semanal sugerido</div>
+                    </div>
+
+                    <div class="calendar-grid">
+                        <div class="calendar-day">
+                            <div class="calendar-day-number">SEG</div>
+                        </div>
+                        <div class="calendar-day has-post">
+                            <div class="calendar-day-number">TER</div>
+                            <div class="post-type">Carrossel</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-day-number">QUA</div>
+                        </div>
+                        <div class="calendar-day has-post">
+                            <div class="calendar-day-number">QUI</div>
+                            <div class="post-type">Reel</div>
+                        </div>
+                        <div class="calendar-day has-post">
+                            <div class="calendar-day-number">SEX</div>
+                            <div class="post-type">Feed</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-day-number">SÁB</div>
+                        </div>
+                        <div class="calendar-day has-post">
+                            <div class="calendar-day-number">DOM</div>
+                            <div class="post-type">Reel</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 32px;">
+                        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;">📋 Estrutura Recomendada</h3>
+                        <ul style="color: var(--text-secondary); line-height: 2;">
+                            <li><strong>Terça:</strong> Carrossel educativo (dicas, tutoriais, listas)</li>
+                            <li><strong>Quinta:</strong> Reel dinâmico (tendências, bastidores, transformações)</li>
+                            <li><strong>Sexta:</strong> Feed visual (produto, lifestyle, inspiração)</li>
+                            <li><strong>Domingo:</strong> Reel de conexão (história pessoal, comunidade)</li>
+                            <li><strong>Diariamente:</strong> 3-5 Stories (enquetes, dúvidas, novidades)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tips-content" style="margin-top: 32px;">
+                    <h3>🎯 Princípios do Calendário Estratégico</h3>
+                    
+                    <h4>Crescimento Orgânico (3-4x/semana)</h4>
+                    <ul>
+                        <li><strong>Quando usar:</strong> Marca estabelecida, foco em qualidade sobre quantidade</li>
+                        <li><strong>Estratégia:</strong> Cada post é altamente planejado e executado</li>
+                        <li><strong>Mix de conteúdo:</strong> 2 carrosséis + 2 reels por semana</li>
+                        <li><strong>Dias intercalados:</strong> Segunda/Quarta/Sexta ou Terça/Quinta/Domingo</li>
+                        <li><strong>Stories:</strong> 2-3 por dia para manter presença</li>
+                    </ul>
+
+                    <h4>Presença Equilibrada (5-6x/semana)</h4>
+                    <ul>
+                        <li><strong>Quando usar:</strong> Crescimento sustentável, equipe pequena/média</li>
+                        <li><strong>Estratégia:</strong> Consistência sem burnout da equipe</li>
+                        <li><strong>Mix de conteúdo:</strong> 2-3 carrosséis + 2-3 reels + 1 feed estático</li>
+                        <li><strong>Padrão semanal:</strong> Seg/Qua/Sex (carrossel/reel) + Ter/Qui (reel/feed)</li>
+                        <li><strong>Stories:</strong> 3-5 por dia, incluindo interações</li>
+                    </ul>
+
+                    <h4>Crescimento Acelerado (7x/semana)</h4>
+                    <ul>
+                        <li><strong>Quando usar:</strong> Lançamentos, campanhas, crescimento rápido de audiência</li>
+                        <li><strong>Estratégia:</strong> Máxima visibilidade e algoritmo ativo</li>
+                        <li><strong>Mix de conteúdo:</strong> 4 reels + 2 carrosséis + 1 feed por semana</li>
+                        <li><strong>Distribuição:</strong> 1 post por dia, variando formato</li>
+                        <li><strong>Stories:</strong> 5-10 por dia, alta interatividade</li>
+                        <li><strong>AVISO:</strong> Insustentável a longo prazo, use por períodos definidos (30-90 dias)</li>
+                    </ul>
+
+                    <h3>⏰ Melhores Horários para Postar</h3>
+                    <p><em>Horários são diretrizes gerais. Teste e monitore analytics para seu público específico.</em></p>
+                    
+                    <ul>
+                        <li><strong>6h-9h:</strong> Manhã (pessoas checando ao acordar) - Feed/Carrossel</li>
+                        <li><strong>11h-13h:</strong> Almoço (pausa no trabalho) - Reels/Stories</li>
+                        <li><strong>17h-19h:</strong> Fim do dia (saída do trabalho) - Reels</li>
+                        <li><strong>20h-22h:</strong> Noite (tempo livre) - Todos os formatos</li>
+                        <li><strong>Finais de semana:</strong> 10h-12h e 19h-21h são picos</li>
+                    </ul>
+
+                    <h3>📊 Fórmula de Mix de Conteúdo</h3>
+                    <p>Regra <strong>50-30-20</strong> para diversidade:</p>
+                    <ul>
+                        <li><strong>50% Educativo/Valor:</strong> Dicas, tutoriais, conhecimento</li>
+                        <li><strong>30% Inspiracional/Aspiracional:</strong> Resultados, transformações, visão</li>
+                        <li><strong>20% Promocional/Vendas:</strong> Produtos, serviços, ofertas</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p><strong>⚡ Regra de Ouro:</strong> Consistência > Frequência. Melhor postar 3x/semana religiosamente que 7x/semana por 2 semanas e depois sumir.</p>
+                    </div>
+
+                    <h3>🔄 Batch Production (Produção em Lote)</h3>
+                    <p>Aumente eficiência criando conteúdo em blocos:</p>
+                    <ul>
+                        <li><strong>Dedique 1 dia:</strong> Grave 10-15 Reels de uma vez (mesma roupa, local)</li>
+                        <li><strong>Templates de design:</strong> Crie 20 carrosséis em 3-4 horas usando templates</li>
+                        <li><strong>Banco de conteúdo:</strong> Sempre tenha 2 semanas de posts prontos</li>
+                        <li><strong>Ferramentas de agendamento:</strong> Meta Business Suite, Later, Planoly</li>
+                    </ul>
+
+                    <h3>✅ Checklist de Planejamento</h3>
+                    <ol>
+                        <li>Frequência escolhida alinhada com capacidade da equipe?</li>
+                        <li>Mix de formatos diversificado (carrossel/reel/feed)?</li>
+                        <li>Equilíbrio 50-30-20 de tipos de conteúdo?</li>
+                        <li>Horários otimizados para seu público?</li>
+                        <li>Banco de conteúdo com 2 semanas de antecedência?</li>
+                        <li>Sistema de produção em lote estabelecido?</li>
+                        <li>Ferramenta de agendamento configurada?</li>
+                        <li>Plano de Stories diários definido?</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ANALYTICS TAB -->
+            <div id="analytics" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Análises</h1>
+                        <p class="page-subtitle">Análises detalhadas de performance e métricas avançadas</p>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card" style="--accent-color: #dc2626;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Impressões</div>
+                            </div>
+                        </div>
+                        <div class="metric-value">1.2M</div>
+                        <div class="metric-change up">
+                            <span>↑</span> 24.8% vs período anterior
+                        </div>
+                    </div>
+
+                    <div class="metric-card" style="--accent-color: #16a34a;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Alcance</div>
+                            </div>
+                        </div>
+                        <div class="metric-value">845K</div>
+                        <div class="metric-change up">
+                            <span>↑</span> 19.3% vs período anterior
+                        </div>
+                    </div>
+
+                    <div class="metric-card" style="--accent-color: #ea580c;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Engajamento</div>
+                            </div>
+                        </div>
+                        <div class="metric-value">38.5K</div>
+                        <div class="metric-change up">
+                            <span>↑</span> 31.2% vs período anterior
+                        </div>
+                    </div>
+
+                    <div class="metric-card" style="--accent-color: #6366f1;">
+                        <div class="metric-header">
+                            <div>
+                                <div class="metric-label">Taxa de Engajamento</div>
+                            </div>
+                        </div>
+                        <div class="metric-value">4.56%</div>
+                        <div class="metric-change up">
+                            <span>↑</span> 0.43% vs período anterior
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Desempenho por Tipo de Conteúdo</div>
+                            <div class="chart-subtitle">Engajamento médio por formato</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="contentTypeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Origem dos Leads</div>
+                            <div class="chart-subtitle">Como os leads chegaram até você</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="leadSourceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Horários de Maior Engajamento</div>
+                        <div class="chart-subtitle">Melhores momentos para postar baseado no seu público</div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Período</th>
+                                    <th>Dia da Semana</th>
+                                    <th>Engajamento Médio</th>
+                                    <th>Alcance Médio</th>
+                                    <th>Mensagens Geradas</th>
+                                    <th>Recomendação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>19h - 21h</strong></td>
+                                    <td>Segunda a Sexta</td>
+                                    <td style="color: var(--success); font-weight: 700;">5.8%</td>
+                                    <td>12.4K</td>
+                                    <td>18</td>
+                                    <td>🔥 Excelente</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>12h - 14h</strong></td>
+                                    <td>Terça a Quinta</td>
+                                    <td style="color: var(--success); font-weight: 700;">4.9%</td>
+                                    <td>10.8K</td>
+                                    <td>14</td>
+                                    <td>✅ Muito Bom</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>10h - 12h</strong></td>
+                                    <td>Sábado e Domingo</td>
+                                    <td style="color: var(--success); font-weight: 700;">4.2%</td>
+                                    <td>9.2K</td>
+                                    <td>11</td>
+                                    <td>✅ Bom</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>7h - 9h</strong></td>
+                                    <td>Segunda a Sexta</td>
+                                    <td style="color: var(--warning); font-weight: 600;">3.1%</td>
+                                    <td>7.6K</td>
+                                    <td>8</td>
+                                    <td>⚠️ Regular</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BENCHMARK TAB -->
+            <div id="benchmark" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Benchmark de Mercado</h1>
+                        <p class="page-subtitle">Compare sua performance com a média do seu setor</p>
+                    </div>
+                    <div class="benchmark-filters">
+                        <button class="filter-period-btn active" onclick="changeBenchmarkPeriod('7d')">7 dias</button>
+                        <button class="filter-period-btn" onclick="changeBenchmarkPeriod('30d')">30 dias</button>
+                        <button class="filter-period-btn" onclick="changeBenchmarkPeriod('60d')">60 dias</button>
+                    </div>
+                </div>
+
+                <!-- Score de Performance Geral -->
+                <div class="performance-score-card">
+                    <div class="score-header">
+                        <div>
+                            <div class="score-title">Score de Performance Geral</div>
+                            <div class="score-subtitle">Baseado em CPM, CPC, CTR e CPL</div>
+                        </div>
+                        <div class="score-badge" id="performanceScore">
+                            <div class="score-number">85</div>
+                            <div class="score-label">🏆 Excelente</div>
+                        </div>
+                    </div>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <!-- Cards Comparativos -->
+                <div class="benchmark-grid">
+                    <!-- CPM Card -->
+                    <div class="benchmark-card">
+                        <div class="benchmark-card-header">
+                            <div class="benchmark-metric-title">
+                                <span class="metric-icon">💰</span>
+                                <span>CPM</span>
+                            </div>
+                            <button class="info-tooltip" onclick="toggleMetricInfo('cpm')">ℹ️</button>
+                        </div>
+                        
+                        <div class="metric-info collapsed" id="info-cpm">
+                            <div class="metric-info-title">CPM - Custo Por Mil Impressões</div>
+                            <p>Quanto você paga para que seu anúncio seja exibido 1.000 vezes. CPM mais baixo significa que você alcança mais pessoas gastando menos.</p>
+                            <div class="metric-tip">💡 <strong>Dica:</strong> Para reduzir, melhore a relevância dos anúncios, teste novos criativos e ajuste a segmentação.</div>
+                        </div>
+
+                        <div class="benchmark-values">
+                            <div class="value-row">
+                                <span class="value-label">Seu CPM Hoje</span>
+                                <span class="value-number highlight">R$ 32,50</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Sua Média 30d</span>
+                                <span class="value-number">R$ 38,00</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Média do Setor</span>
+                                <span class="value-number">R$ 48,00</span>
+                            </div>
+                        </div>
+
+                        <div class="benchmark-insight success">
+                            <span class="insight-emoji">🟢</span>
+                            <div class="insight-text">
+                                <strong>32% MELHOR</strong> que a média do setor!<br>
+                                Parabéns! Você está alcançando mais pessoas gastando menos.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CPC Card -->
+                    <div class="benchmark-card">
+                        <div class="benchmark-card-header">
+                            <div class="benchmark-metric-title">
+                                <span class="metric-icon">👆</span>
+                                <span>CPC</span>
+                            </div>
+                            <button class="info-tooltip" onclick="toggleMetricInfo('cpc')">ℹ️</button>
+                        </div>
+                        
+                        <div class="metric-info collapsed" id="info-cpc">
+                            <div class="metric-info-title">CPC - Custo Por Clique</div>
+                            <p>Quanto você paga cada vez que alguém clica no seu anúncio. CPC mais baixo significa que você atrai visitantes gastando menos.</p>
+                            <div class="metric-tip">💡 <strong>Dica:</strong> Crie anúncios mais atrativos, use chamadas claras e melhore a segmentação.</div>
+                        </div>
+
+                        <div class="benchmark-values">
+                            <div class="value-row">
+                                <span class="value-label">Seu CPC Hoje</span>
+                                <span class="value-number highlight">R$ 3,80</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Sua Média 30d</span>
+                                <span class="value-number">R$ 4,20</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Média do Setor</span>
+                                <span class="value-number">R$ 4,00</span>
+                            </div>
+                        </div>
+
+                        <div class="benchmark-insight success">
+                            <span class="insight-emoji">🟢</span>
+                            <div class="insight-text">
+                                <strong>5% MELHOR</strong> que a média do setor!<br>
+                                Você está atraindo cliques de forma eficiente.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTR Card -->
+                    <div class="benchmark-card">
+                        <div class="benchmark-card-header">
+                            <div class="benchmark-metric-title">
+                                <span class="metric-icon">📊</span>
+                                <span>CTR</span>
+                            </div>
+                            <button class="info-tooltip" onclick="toggleMetricInfo('ctr')">ℹ️</button>
+                        </div>
+                        
+                        <div class="metric-info collapsed" id="info-ctr">
+                            <div class="metric-info-title">CTR - Taxa de Cliques</div>
+                            <p>Percentual de pessoas que clicaram no anúncio após vê-lo. CTR alto indica que seu anúncio é atrativo e relevante.</p>
+                            <div class="metric-tip">💡 <strong>Dica:</strong> Use imagens impactantes, títulos chamativos e ofertas claras.</div>
+                        </div>
+
+                        <div class="benchmark-values">
+                            <div class="value-row">
+                                <span class="value-label">Seu CTR Hoje</span>
+                                <span class="value-number highlight">1,8%</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Sua Média 30d</span>
+                                <span class="value-number">1,6%</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Média do Setor</span>
+                                <span class="value-number">1,5%</span>
+                            </div>
+                        </div>
+
+                        <div class="benchmark-insight success">
+                            <span class="insight-emoji">🏆</span>
+                            <div class="insight-text">
+                                <strong>20% ACIMA</strong> da média!<br>
+                                Seus anúncios são muito atrativos. Continue assim!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CPL Card -->
+                    <div class="benchmark-card">
+                        <div class="benchmark-card-header">
+                            <div class="benchmark-metric-title">
+                                <span class="metric-icon">🎯</span>
+                                <span>CPL</span>
+                            </div>
+                            <button class="info-tooltip" onclick="toggleMetricInfo('cpl')">ℹ️</button>
+                        </div>
+                        
+                        <div class="metric-info collapsed" id="info-cpl">
+                            <div class="metric-info-title">CPL - Custo Por Lead</div>
+                            <p>Quanto você paga para conseguir o contato de um potencial cliente. CPL mais baixo significa leads mais baratos.</p>
+                            <div class="metric-tip">💡 <strong>Dica:</strong> Simplifique formulários e ofereça algo valioso em troca.</div>
+                        </div>
+
+                        <div class="benchmark-values">
+                            <div class="value-row">
+                                <span class="value-label">Seu CPL Hoje</span>
+                                <span class="value-number highlight">R$ 28,40</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Sua Média 30d</span>
+                                <span class="value-number">R$ 33,25</span>
+                            </div>
+                            <div class="value-row">
+                                <span class="value-label">Média do Setor</span>
+                                <span class="value-number">R$ 40,00</span>
+                            </div>
+                        </div>
+
+                        <div class="benchmark-insight success">
+                            <span class="insight-emoji">🚀</span>
+                            <div class="insight-text">
+                                <strong>29% MAIS BARATO</strong> que a média!<br>
+                                Excelente! Seus leads estão com ótimo custo-benefício.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Evolução -->
+                <div class="chart-card" style="margin-top: 32px;">
+                    <div class="chart-header">
+                        <div class="chart-title">Evolução das Métricas (30 dias)</div>
+                        <div class="chart-subtitle">Linha pontilhada = média do setor</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="benchmarkEvolutionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Ranking de Top Campanhas -->
+                <div class="table-card" style="margin-top: 32px;">
+                    <div class="chart-header">
+                        <div class="chart-title">🏆 Top 5 Campanhas por Performance</div>
+                        <div class="chart-subtitle">Campanhas com melhor custo-benefício</div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Posição</th>
+                                    <th>Campanha</th>
+                                    <th>CPL</th>
+                                    <th>CTR</th>
+                                    <th>Mensagens</th>
+                                    <th>Performance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="rank-badge gold">🥇</span></td>
+                                    <td><strong>Captação de Leads</strong></td>
+                                    <td style="color: var(--success); font-weight: 700;">R$ 22,30</td>
+                                    <td>2.1%</td>
+                                    <td>68</td>
+                                    <td><span class="performance-badge excellent">Excelente</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge silver">🥈</span></td>
+                                    <td><strong>Tráfego WhatsApp</strong></td>
+                                    <td style="color: var(--success); font-weight: 700;">R$ 26,67</td>
+                                    <td>1.9%</td>
+                                    <td>42</td>
+                                    <td><span class="performance-badge very-good">Muito Bom</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge bronze">🥉</span></td>
+                                    <td><strong>Reconhecimento Local</strong></td>
+                                    <td style="color: var(--warning); font-weight: 700;">R$ 35,20</td>
+                                    <td>1.6%</td>
+                                    <td>33</td>
+                                    <td><span class="performance-badge good">Bom</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal de Seleção de Setor -->
+            <div id="sectorModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Selecione seu Setor</h2>
+                        <span class="modal-close" onclick="closeSectorModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <p style="margin-bottom: 24px; color: var(--text-secondary);">Escolha o setor do seu negócio para compararmos suas métricas com a média do mercado:</p>
+                        
+                        <div class="sector-grid">
+                            <div class="sector-option" onclick="selectSector('concessionaria')">
+                                <div class="sector-icon">🚗</div>
+                                <div class="sector-name">Concessionária</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('protecao_veicular')">
+                                <div class="sector-icon">🛡️</div>
+                                <div class="sector-name">Proteção Veicular</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('advocacia')">
+                                <div class="sector-icon">⚖️</div>
+                                <div class="sector-name">Advocacia</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('ebook')">
+                                <div class="sector-icon">📚</div>
+                                <div class="sector-name">Ebook/Infoproduto</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('embalagens')">
+                                <div class="sector-icon">📦</div>
+                                <div class="sector-name">Loja de Embalagens</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('moveis')">
+                                <div class="sector-icon">🪑</div>
+                                <div class="sector-name">Móveis</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('granitos')">
+                                <div class="sector-icon">🪨</div>
+                                <div class="sector-name">Granitos</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('imobiliaria')">
+                                <div class="sector-icon">🏠</div>
+                                <div class="sector-name">Imobiliária</div>
+                            </div>
+                            <div class="sector-option" onclick="selectSector('joias')">
+                                <div class="sector-icon">💎</div>
+                                <div class="sector-name">Joias e Semijoias</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="settings" class="tab-content">
+                <div class="page-header">
+                    <div class="page-title-group">
+                        <h1 class="page-title">Configurações</h1>
+                        <p class="page-subtitle">Configurações da conta e preferências</p>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Informações do Cliente</div>
+                    </div>
+                    <div style="padding: 20px 0;">
+                        <div class="form-group">
+                            <label class="form-label">Nome do Cliente</label>
+                            <input type="text" id="clientNameInput" value="Nome do Cliente" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nicho/Segmento</label>
+                            <input type="text" placeholder="Ex: E-commerce de moda" class="form-input">
+                        </div>
+                        <button onclick="updateClientInfo()" class="btn-primary">
+                            Salvar Alterações
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card" style="margin-top: 24px;">
+                    <div class="chart-header">
+                        <div class="chart-title">Setor para Benchmark</div>
+                        <div class="chart-subtitle">Usado para comparar suas métricas com a média do mercado</div>
+                    </div>
+                    <div style="padding: 20px 0;">
+                        <div class="current-sector-display" id="currentSectorDisplay">
+                            <div class="sector-display-icon" id="sectorDisplayIcon">❓</div>
+                            <div class="sector-display-info">
+                                <div class="sector-display-label">Setor Selecionado:</div>
+                                <div class="sector-display-name" id="sectorDisplayName">Nenhum setor selecionado</div>
+                            </div>
+                        </div>
+                        <button onclick="openSectorModal()" class="btn-primary" style="margin-top: 20px; display: flex; align-items: center; gap: 8px;">
+                            <span>🔄</span>
+                            <span>Alterar Setor</span>
+                        </button>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 12px;">
+                            💡 Selecione o setor que melhor representa seu negócio para obter comparações precisas no Benchmark.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Creative library management
+        let creatives = [];
+
+        function renderCreatives() {
+            const container = document.getElementById('creativesLibraryGrid');
+            container.innerHTML = '';
+            
+            creatives.forEach((creative, index) => {
+                const card = document.createElement('div');
+                card.className = 'creative-library-card';
+                card.innerHTML = `
+                    <div class="creative-card-header">
+                        <div style="flex: 1;">
+                            <div class="creative-niche">${creative.niche}</div>
+                        </div>
+                    </div>
+                    <div class="creative-description">${creative.description}</div>
+                    <div class="creative-card-actions">
+                        <button class="creative-btn creative-btn-primary" onclick="window.open('${creative.link}', '_blank')">
+                            <span>🔗</span>
+                            <span>Abrir Drive</span>
+                        </button>
+                        <button class="creative-btn creative-btn-secondary" onclick="removeCreative(${index})">
+                            <span>🗑️</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openAddCreativeModal() {
+            document.getElementById('creativeModal').classList.add('active');
+            // Clear form
+            document.getElementById('creativeNiche').value = '';
+            document.getElementById('creativeDescription').value = '';
+            document.getElementById('creativeLink').value = '';
+        }
+
+        function closeAddCreativeModal() {
+            document.getElementById('creativeModal').classList.remove('active');
+        }
+
+        function saveCreative() {
+            const niche = document.getElementById('creativeNiche').value.trim();
+            const description = document.getElementById('creativeDescription').value.trim();
+            const link = document.getElementById('creativeLink').value.trim();
+            
+            if (!niche) {
+                alert('Por favor, preencha o nicho/categoria');
+                return;
+            }
+            
+            if (!description) {
+                alert('Por favor, preencha a descrição');
+                return;
+            }
+            
+            if (!link) {
+                alert('Por favor, cole o link do Google Drive');
+                return;
+            }
+            
+            creatives.push({ niche, description, link });
+            renderCreatives();
+            closeAddCreativeModal();
+        }
+
+        function removeCreative(index) {
+            if (confirm('Tem certeza que deseja remover este criativo?')) {
+                creatives.splice(index, 1);
+                renderCreatives();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('creativeModal');
+            if (event.target === modal) {
+                closeAddCreativeModal();
+            }
+        }
+
+        // Tab Navigation
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // Calendar selection
+        function selectCalendar(type) {
+            document.querySelectorAll('.calendar-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.closest('.calendar-option').classList.add('selected');
+        }
+
+        // Demographic Chart (Age Groups)
+        const ctx1 = document.getElementById('demographicChart');
+        if (ctx1) {
+            const demographicChart = new Chart(ctx1.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'],
+                    datasets: [{
+                        label: 'Alcance',
+                        data: [145000, 285000, 220000, 125000, 58000, 12000],
+                        backgroundColor: '#dc2626',
+                        borderRadius: 8,
+                        barThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f4f4f5'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return (value / 1000) + 'K';
+                                },
+                                font: {
+                                    size: 12,
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12,
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Platform Traffic Chart (Grouped Bar)
+        const ctx2 = document.getElementById('platformTrafficChart');
+        if (ctx2) {
+            const platformTrafficChart = new Chart(ctx2.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Instagram', 'Facebook', 'Messenger', 'Audience Network'],
+                    datasets: [{
+                        label: 'Impressões',
+                        data: [385000, 195000, 68000, 25800],
+                        backgroundColor: '#dc2626',
+                        borderRadius: 6
+                    }, {
+                        label: 'Cliques',
+                        data: [1580, 940, 420, 182],
+                        backgroundColor: '#16a34a',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16,
+                                font: {
+                                    size: 12,
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f4f4f5'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return (value / 1000) + 'K';
+                                },
+                                font: {
+                                    size: 11,
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11,
+                                    family: 'Inter'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Funnel Chart
+        const ctx3 = document.getElementById('funnelChart');
+        if (ctx3) {
+            const funnelChart = new Chart(ctx3.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Impressões', 'Cliques', 'Landing Page', 'Add Carrinho', 'Compra'],
+                    datasets: [{
+                        label: 'Usuários',
+                        data: [100000, 2840, 1520, 680, 287],
+                        backgroundColor: '#dc2626',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: '#f4f4f5'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Content Type Chart (for Analytics tab)
+        const ctxContent = document.getElementById('contentTypeChart');
+        if (ctxContent) {
+            const contentTypeChart = new Chart(ctxContent.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Reels', 'Carrossel', 'Feed', 'Stories'],
+                    datasets: [{
+                        label: 'Taxa de Engajamento (%)',
+                        data: [6.8, 5.2, 3.1, 4.5],
+                        backgroundColor: ['#dc2626', '#16a34a', '#ea580c', '#6366f1'],
+                        borderRadius: 8,
+                        barThickness: 50
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f4f4f5'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                },
+                                font: {
+                                    size: 12,
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12,
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Lead Source Chart (for Analytics tab)
+        const ctxLeadSource = document.getElementById('leadSourceChart');
+        if (ctxLeadSource) {
+            const leadSourceChart = new Chart(ctxLeadSource.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mensagem Direta', 'Clique no Link', 'Ligação', 'Formulário'],
+                    datasets: [{
+                        data: [52, 28, 12, 8],
+                        backgroundColor: [
+                            '#dc2626',
+                            '#16a34a',
+                            '#ea580c',
+                            '#6366f1'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16,
+                                font: {
+                                    size: 12,
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update client info
+        function updateClientInfo() {
+            const clientName = document.getElementById('clientNameInput').value;
+            document.getElementById('clientName').textContent = clientName;
+            alert('✅ Informações atualizadas com sucesso!');
+        }
+
+        // Benchmark Evolution Chart
+        const ctxBenchmark = document.getElementById('benchmarkEvolutionChart');
+        if (ctxBenchmark) {
+            const benchmarkChart = new Chart(ctxBenchmark.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['1', '5', '10', '15', '20', '25', '30'],
+                    datasets: [{
+                        label: 'Seu CPM',
+                        data: [42, 38, 35, 33, 32, 31, 32.5],
+                        borderColor: '#dc2626',
+                        backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 3
+                    }, {
+                        label: 'Média do Setor (CPM)',
+                        data: [48, 48, 48, 48, 48, 48, 48],
+                        borderColor: '#9ca3af',
+                        borderDash: [5, 5],
+                        tension: 0,
+                        fill: false,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16,
+                                font: {
+                                    size: 12,
+                                    family: 'Inter',
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: '#f4f4f5'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Dias'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Benchmarks Data
+        const BENCHMARKS_SETOR = {
+            concessionaria: {
+                nome: "Concessionária",
+                cpm: { min: 35, max: 55, ideal: 48 },
+                cpc: { min: 3.00, max: 5.50, ideal: 4.00 },
+                ctr: { min: 0.8, max: 1.4, ideal: 1.0 },
+                cpl: { min: 60, max: 120, ideal: 85 }
+            },
+            protecao_veicular: {
+                nome: "Proteção Veicular",
+                cpm: { min: 30, max: 48, ideal: 38 },
+                cpc: { min: 2.50, max: 4.20, ideal: 3.20 },
+                ctr: { min: 0.7, max: 1.2, ideal: 0.9 },
+                cpl: { min: 50, max: 100, ideal: 70 }
+            },
+            advocacia: {
+                nome: "Advocacia",
+                cpm: { min: 25, max: 42, ideal: 32 },
+                cpc: { min: 3.00, max: 6.50, ideal: 4.50 },
+                ctr: { min: 1.2, max: 1.8, ideal: 1.5 },
+                cpl: { min: 40, max: 150, ideal: 80 }
+            },
+            ebook: {
+                nome: "Ebook/Infoproduto",
+                cpm: { min: 18, max: 36, ideal: 25 },
+                cpc: { min: 1.00, max: 2.50, ideal: 1.60 },
+                ctr: { min: 1.0, max: 1.8, ideal: 1.3 },
+                cpl: { min: 25, max: 60, ideal: 40 }
+            },
+            embalagens: {
+                nome: "Loja de Embalagens",
+                cpm: { min: 24, max: 42, ideal: 32 },
+                cpc: { min: 2.20, max: 4.00, ideal: 3.00 },
+                ctr: { min: 0.7, max: 1.3, ideal: 0.9 },
+                cpl: { min: 45, max: 90, ideal: 65 }
+            },
+            moveis: {
+                nome: "Móveis",
+                cpm: { min: 22, max: 38, ideal: 28 },
+                cpc: { min: 1.50, max: 3.00, ideal: 2.00 },
+                ctr: { min: 1.0, max: 2.0, ideal: 1.4 },
+                cpl: { min: 35, max: 80, ideal: 55 }
+            },
+            granitos: {
+                nome: "Granitos",
+                cpm: { min: 26, max: 45, ideal: 34 },
+                cpc: { min: 1.80, max: 3.80, ideal: 2.60 },
+                ctr: { min: 0.9, max: 1.6, ideal: 1.2 },
+                cpl: { min: 50, max: 120, ideal: 80 }
+            },
+            imobiliaria: {
+                nome: "Imobiliária",
+                cpm: { min: 30, max: 50, ideal: 38 },
+                cpc: { min: 2.50, max: 4.80, ideal: 3.40 },
+                ctr: { min: 1.6, max: 2.5, ideal: 2.0 },
+                cpl: { min: 50, max: 100, ideal: 70 }
+            },
+            joias: {
+                nome: "Joias e Semijoias",
+                cpm: { min: 28, max: 48, ideal: 36 },
+                cpc: { min: 2.00, max: 4.50, ideal: 2.80 },
+                ctr: { min: 1.1, max: 1.8, ideal: 1.4 },
+                cpl: { min: 40, max: 95, ideal: 62 }
+            }
+        };
+
+        // Sector management
+        let currentSector = localStorage.getItem('clientSector') || null;
+
+        // Sector icons mapping
+        const SECTOR_ICONS = {
+            concessionaria: '🚗',
+            protecao_veicular: '🛡️',
+            advocacia: '⚖️',
+            ebook: '📚',
+            embalagens: '📦',
+            moveis: '🪑',
+            granitos: '🪨',
+            imobiliaria: '🏠',
+            joias: '💎'
+        };
+
+        function updateSectorDisplay() {
+            const iconEl = document.getElementById('sectorDisplayIcon');
+            const nameEl = document.getElementById('sectorDisplayName');
+            
+            if (currentSector && BENCHMARKS_SETOR[currentSector]) {
+                iconEl.textContent = SECTOR_ICONS[currentSector];
+                nameEl.textContent = BENCHMARKS_SETOR[currentSector].nome;
+            } else {
+                iconEl.textContent = '❓';
+                nameEl.textContent = 'Nenhum setor selecionado';
+            }
+        }
+
+        function toggleMetricInfo(metricId) {
+            const info = document.getElementById('info-' + metricId);
+            info.classList.toggle('collapsed');
+        }
+
+        function changeBenchmarkPeriod(period) {
+            document.querySelectorAll('.filter-period-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            // Aqui você faria a chamada à API para buscar dados do período
+            console.log('Período alterado para:', period);
+        }
+
+        function openSectorModal() {
+            document.getElementById('sectorModal').classList.add('active');
+        }
+
+        function closeSectorModal() {
+            document.getElementById('sectorModal').classList.remove('active');
+        }
+
+        function selectSector(sector) {
+            currentSector = sector;
+            localStorage.setItem('clientSector', sector);
+            closeSectorModal();
+            updateSectorDisplay();
+            
+            // Mostrar notificação de sucesso
+            const sectorName = BENCHMARKS_SETOR[sector].nome;
+            showNotification(`✅ Setor "${sectorName}" selecionado com sucesso!`);
+            
+            // Se estiver na aba Benchmark, recarregar dados
+            // Aqui você chamaria a função para atualizar os cards com os novos benchmarks
+            console.log('Setor selecionado:', sectorName);
+        }
+
+        function showNotification(message) {
+            // Cria notificação temporária
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #16a34a, #15803d);
+                color: white;
+                padding: 16px 24px;
+                border-radius: 12px;
+                font-weight: 600;
+                box-shadow: 0 8px 24px rgba(22, 163, 74, 0.3);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Comparação de métricas
+        function compararComBenchmark(valor_atual, benchmark_ideal, tipo_metrica) {
+            const metricas_invertidas = ['cpm', 'cpc', 'cpl'];
+            const invertida = metricas_invertidas.includes(tipo_metrica);
+            
+            let diferenca_percentual;
+            
+            if (invertida) {
+                diferenca_percentual = ((benchmark_ideal - valor_atual) / benchmark_ideal) * 100;
+            } else {
+                diferenca_percentual = ((valor_atual - benchmark_ideal) / benchmark_ideal) * 100;
+            }
+            
+            if (diferenca_percentual >= 15) return { status: 'excelente', cor: 'green', emoji: '🟢' };
+            if (diferenca_percentual >= 0) return { status: 'muito_bom', cor: 'lightgreen', emoji: '🟢' };
+            if (diferenca_percentual >= -15) return { status: 'bom', cor: 'yellow', emoji: '🟡' };
+            return { status: 'precisa_melhorar', cor: 'red', emoji: '🔴' };
+        }
+
+        // Adicionar animações CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Meta Ads API Configuration
+        const META_CONFIG = {
+            accessToken: 'EAAKZCcU1JevgBRKoHtOUp55aurwuFpArvTnnQuLYC1L9XTVeZBLYZBcPLquTxJ9HnkOGoOnZA0mwCy3duzqaX9aqSA0g9FrxUEvFiZB4uAC2dFuex9sABCp0kumDVCcgRcA3KT3QcPRwlsQS4EadfGTkuo3pbh2fcLqNqH6enCJ6TuItm4d4ZAWt52ZA9NhTB7QOe2Wl3GKpavGMHFXqWaoS18orw5k6QaCbaZA3dtzasmFOdo1smyLhomZCKc2Lt4lv0p63zime4dW36zo2ZBAZBUY50kYr4NsPtr9ZBBQBgGz06IyBohwZBPyocSY7pI0ZBZBlQdSmDx7UZC6WkicxaRWH5IUP7AZDZD',
+            accountId: 'act_662366533527798',
+            apiVersion: 'v21.0',
+            baseUrl: 'https://graph.facebook.com'
+        };
+
+        // Funções de API do Meta Ads
+        async function fetchMetaInsights(datePreset = 'today', fields = 'spend,impressions,clicks,actions') {
+            try {
+                const url = `${META_CONFIG.baseUrl}/${META_CONFIG.apiVersion}/${META_CONFIG.accountId}/insights`;
+                
+                const params = new URLSearchParams({
+                    access_token: META_CONFIG.accessToken,
+                    date_preset: datePreset,
+                    fields: fields,
+                    level: 'account',
+                    time_increment: 1
+                });
+
+                const response = await fetch(`${url}?${params}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Meta API Error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                return data.data || [];
+            } catch (error) {
+                console.error('Erro ao buscar insights do Meta:', error);
+                return null;
+            }
+        }
+
+        // Buscar campanhas
+        async function fetchCampaigns() {
+            try {
+                const url = `${META_CONFIG.baseUrl}/${META_CONFIG.apiVersion}/${META_CONFIG.accountId}/campaigns`;
+                
+                const params = new URLSearchParams({
+                    access_token: META_CONFIG.accessToken,
+                    fields: 'name,status,objective,created_time,daily_budget,lifetime_budget',
+                    limit: 100
+                });
+
+                const response = await fetch(`${url}?${params}`);
+                const data = await response.json();
+                return data.data || [];
+            } catch (error) {
+                console.error('Erro ao buscar campanhas:', error);
+                return [];
+            }
+        }
+
+        // Buscar insights de campanhas
+        async function fetchCampaignInsights(campaignId, datePreset = 'last_30d') {
+            try {
+                const url = `${META_CONFIG.baseUrl}/${META_CONFIG.apiVersion}/${campaignId}/insights`;
+                
+                const params = new URLSearchParams({
+                    access_token: META_CONFIG.accessToken,
+                    date_preset: datePreset,
+                    fields: 'spend,impressions,clicks,actions,cpm,cpc,ctr'
+                });
+
+                const response = await fetch(`${url}?${params}`);
+                const data = await response.json();
+                return data.data?.[0] || null;
+            } catch (error) {
+                console.error('Erro ao buscar insights da campanha:', error);
+                return null;
+            }
+        }
+
+        // Calcular métricas agregadas
+        function calculateMetrics(insights) {
+            if (!insights || insights.length === 0) return null;
+
+            let totalSpend = 0;
+            let totalImpressions = 0;
+            let totalClicks = 0;
+            let totalLeads = 0;
+
+            insights.forEach(day => {
+                totalSpend += parseFloat(day.spend || 0);
+                totalImpressions += parseInt(day.impressions || 0);
+                totalClicks += parseInt(day.clicks || 0);
+                
+                // Contar leads (mensagens + ligações + formulários)
+                if (day.actions) {
+                    day.actions.forEach(action => {
+                        if (['lead', 'onsite_conversion.messaging_conversation_started_7d', 
+                             'messaging_conversation_started_7d', 'link_click', 
+                             'onsite_conversion.post_save'].includes(action.action_type)) {
+                            totalLeads += parseInt(action.value || 0);
+                        }
+                    });
+                }
+            });
+
+            // Calcular métricas
+            const cpm = totalImpressions > 0 ? (totalSpend / totalImpressions) * 1000 : 0;
+            const cpc = totalClicks > 0 ? totalSpend / totalClicks : 0;
+            const ctr = totalImpressions > 0 ? (totalClicks / totalImpressions) * 100 : 0;
+            const cpl = totalLeads > 0 ? totalSpend / totalLeads : 0;
+
+            return {
+                spend: totalSpend,
+                impressions: totalImpressions,
+                clicks: totalClicks,
+                leads: totalLeads,
+                cpm: cpm,
+                cpc: cpc,
+                ctr: ctr,
+                cpl: cpl
+            };
+        }
+
+        // Atualizar dashboard com dados reais
+        async function updateDashboardWithRealData() {
+            console.log('🔄 Buscando dados reais do Meta Ads...');
+            
+            // Mostrar loading
+            showLoading();
+
+            try {
+                // Buscar insights dos últimos 30 dias
+                const insights = await fetchMetaInsights('last_30d', 'spend,impressions,clicks,actions,cpm,cpc,ctr');
+                
+                if (insights && insights.length > 0) {
+                    const metrics = calculateMetrics(insights);
+                    
+                    if (metrics) {
+                        console.log('✅ Dados recebidos:', metrics);
+                        
+                        // Atualizar cards principais (Overview)
+                        updateMetricCard('Investimento', `R$ ${metrics.spend.toFixed(2)}`);
+                        updateMetricCard('Cliques no Link', metrics.clicks);
+                        
+                        // Calcular mensagens aproximadas (30% dos leads normalmente)
+                        const estimatedMessages = Math.round(metrics.leads * 0.6);
+                        updateMetricCard('Mensagens', estimatedMessages);
+                        
+                        // Atualizar CPL
+                        updateMetricCard('Custo por Lead', `R$ ${metrics.cpl.toFixed(2)}`);
+                        
+                        console.log('✅ Dashboard atualizado com dados reais!');
+                    }
+                } else {
+                    console.warn('⚠️ Nenhum dado retornado da API');
+                }
+
+                // Buscar campanhas
+                const campaigns = await fetchCampaigns();
+                if (campaigns.length > 0) {
+                    console.log(`✅ ${campaigns.length} campanhas encontradas`);
+                }
+
+            } catch (error) {
+                console.error('❌ Erro ao atualizar dashboard:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Função para atualizar card de métrica
+        function updateMetricCard(label, value) {
+            const cards = document.querySelectorAll('.metric-card');
+            cards.forEach(card => {
+                const cardLabel = card.querySelector('.metric-label');
+                if (cardLabel && cardLabel.textContent === label) {
+                    const valueEl = card.querySelector('.metric-value');
+                    if (valueEl) {
+                        valueEl.textContent = value;
+                    }
+                }
+            });
+        }
+
+        // Loading state
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'api-loading';
+            loadingDiv.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                backdrop-filter: blur(4px);
+            `;
+            loadingDiv.innerHTML = `
+                <div style="
+                    background: white;
+                    padding: 40px;
+                    border-radius: 16px;
+                    text-align: center;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                ">
+                    <div style="
+                        width: 60px;
+                        height: 60px;
+                        border: 4px solid #f3f3f3;
+                        border-top: 4px solid #dc2626;
+                        border-radius: 50%;
+                        animation: spin 1s linear infinite;
+                        margin: 0 auto 20px;
+                    "></div>
+                    <div style="font-weight: 700; font-size: 1.2rem; color: #18181b; margin-bottom: 8px;">
+                        Buscando dados do Meta Ads
+                    </div>
+                    <div style="color: #71717a; font-size: 0.9rem;">
+                        Aguarde enquanto sincronizamos suas métricas...
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(loadingDiv);
+            
+            // Adicionar animação de rotação
+            const spinStyle = document.createElement('style');
+            spinStyle.textContent = `
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(spinStyle);
+        }
+
+        function hideLoading() {
+            const loading = document.getElementById('api-loading');
+            if (loading) {
+                loading.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => loading.remove(), 300);
+            }
+        }
+
+        // Testar conexão com API
+        async function testMetaConnection() {
+            console.log('🔌 Testando conexão com Meta Ads API...');
+            
+            try {
+                const url = `${META_CONFIG.baseUrl}/${META_CONFIG.apiVersion}/${META_CONFIG.accountId}`;
+                const params = new URLSearchParams({
+                    access_token: META_CONFIG.accessToken,
+                    fields: 'name,account_status,currency'
+                });
+
+                const response = await fetch(`${url}?${params}`);
+                const data = await response.json();
+                
+                if (data.name) {
+                    console.log('✅ Conexão estabelecida com sucesso!');
+                    console.log('📊 Conta:', data.name);
+                    console.log('💰 Moeda:', data.currency);
+                    console.log('✔️ Status:', data.account_status);
+                    return true;
+                } else {
+                    console.error('❌ Erro na conexão:', data);
+                    return false;
+                }
+            } catch (error) {
+                console.error('❌ Erro ao testar conexão:', error);
+                return false;
+            }
+        }
+
+        // Auto-carregar dados ao entrar na página
+        window.addEventListener('load', async function() {
+            updateSectorDisplay();
+            
+            // Testar conexão
+            const connected = await testMetaConnection();
+            
+            if (connected) {
+                // Aguardar 1 segundo antes de buscar dados
+                setTimeout(() => {
+                    updateDashboardWithRealData();
+                }, 1000);
+            }
+            
+            // Auto-abrir modal se não tiver setor selecionado e acessar Benchmark
+            const checkBenchmarkTab = () => {
+                const benchmarkTab = document.getElementById('benchmark');
+                if (benchmarkTab && !benchmarkTab.classList.contains('tab-content') === false) {
+                    if (!currentSector) {
+                        setTimeout(openSectorModal, 500);
+                    }
+                }
+            };
+            
+            // Verificar quando navegar para Benchmark
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    if (this.textContent.includes('Benchmark') && !currentSector) {
+                        setTimeout(openSectorModal, 300);
+                    }
+                });
+            });
+        });
+        function updateTimestamp() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('lastUpdate').textContent = `Atualizado ${hours}:${minutes}`;
+        }
+
+        setInterval(updateTimestamp, 60000);
+    </script>
+</body>
+</html>
